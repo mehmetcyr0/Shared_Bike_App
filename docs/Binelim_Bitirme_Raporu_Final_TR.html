@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Binelim Bitirme Çalışması Raporu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+@charset "UTF-8";
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Noto Sans','Inter','Segoe UI','Arial Unicode MS','Calibri',sans-serif;
+  font-size:12pt;color:#111;background:#fff;line-height:1.75;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:210mm;margin:0 auto;padding:25mm 22mm 20mm 25mm}
+h1{font-size:15pt;font-weight:700;text-align:center;margin-bottom:8pt}
+h2{font-size:13pt;font-weight:700;margin:20pt 0 7pt;border-bottom:1.5px solid #333;padding-bottom:3pt}
+h3{font-size:12pt;font-weight:700;margin:14pt 0 5pt}
+h4{font-size:11.5pt;font-weight:600;margin:10pt 0 4pt}
+p{margin-bottom:7pt;text-align:justify}
+ul,ol{margin:5pt 0 9pt 22pt}
+li{margin-bottom:3pt}
+code,tt{font-family:'Consolas','Courier New',monospace;font-size:9.5pt;background:#f4f4f4;padding:1pt 3pt;border-radius:2pt}
+pre{background:#f4f4f4;border:1px solid #ddd;padding:9pt 12pt;font-family:'Consolas','Courier New',monospace;font-size:9pt;white-space:pre-wrap;word-break:break-word;margin:6pt 0 11pt}
+table{width:100%;border-collapse:collapse;margin:7pt 0 13pt;font-size:11pt}
+th{background:#222;color:#fff;padding:5pt 7pt;text-align:left;font-weight:600}
+td{padding:4pt 7pt;border-bottom:1px solid #ddd;vertical-align:top}
+tr:nth-child(even) td{background:#f9f9f9}
+.cover{text-align:center;padding:28pt 0 18pt}
+.pb{page-break-before:always;padding-top:10pt}
+.fig{text-align:center;font-size:10.5pt;color:#555;margin:6pt 0 12pt;font-style:italic}
+.indent{margin-left:16pt}
+.toc-line{display:flex;justify-content:space-between;margin-bottom:3pt}
+.dot{flex:1;border-bottom:1px dotted #999;margin:0 5pt 3pt}
+hr{border:none;border-top:1px solid #ccc;margin:14pt 0}
+@media print{
+  body{font-size:11pt}
+  .pb{page-break-before:always}
+  a{text-decoration:none;color:#000}
+  @page{margin:20mm 18mm 18mm 22mm}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- KAPAK 1 -->
+<div class="cover">
+<p style="font-size:13pt;font-weight:700">MUŞ ALPARSLAN ÜNİVERSİTESİ UYGULAMALI</p>
+<p style="font-size:13pt;font-weight:700">BİLİMLER FAKÜLTESİ</p>
+<p style="font-size:13pt;font-weight:700">BİLİŞİM SİSTEMLERİ VE TEKNOLOJİLERİ BÖLÜMÜ</p>
+<br/>
+<p style="font-size:13pt;font-weight:700">İNTERNET OF THINGS (IoT) DESTEKLİ PAYLAŞIMLI BİSİKLET SİSTEMİ:</p>
+<p style="font-size:13pt;font-weight:700">MOBİL UYGULAMA "Binelim"</p>
+<br/>
+<p style="font-size:13pt;font-weight:700">BİTİRME ÇALIŞMASI RAPORU</p>
+<br/><br/>
+<p style="font-size:12pt">Mehmet Çayır</p>
+<br/>
+<p style="font-size:12pt">Nisan 2026 &nbsp; MUŞ</p>
+</div>
+
+<!-- KAPAK 2 -->
+<div class="pb cover">
+<p style="font-size:13pt;font-weight:700">MUŞ ALPARSLAN ÜNİVERSİTESİ UYGULAMALI</p>
+<p style="font-size:13pt;font-weight:700">BİLİMLER FAKÜLTESİ</p>
+<p style="font-size:13pt;font-weight:700">BİLİŞİM SİSTEMLERİ VE TEKNOLOJİLERİ BÖLÜMÜ</p>
+<br/>
+<p style="font-size:13pt;font-weight:700">İNTERNET OF THINGS (IoT) DESTEKLİ PAYLAŞIMLI BİSİKLET SİSTEMİ:</p>
+<p style="font-size:13pt;font-weight:700">MOBİL UYGULAMA BİNELİM</p>
+<br/><br/>
+<p style="font-size:12pt">Mehmet Çayır</p>
+<br/>
+<p>Raporun Bölüme Verildiği Tarih: [07 / 04 / 2026]</p>
+<p>Tez Danışmanı: &nbsp;&nbsp; Ali ÖZDEMİR</p>
+<p>Jüri Üyesi: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; İnanç ALİKILIÇ</p>
+</div>
+
+<!-- ÖNSÖZ -->
+<div class="pb">
+<h2>ÖNSÖZ</h2>
+<p>Sürdürülebilir kent ulaşımı, karbon ayak izinin azaltılması ve "son kilometre" erişiminin iyileştirilmesi günümüz şehir planlamasının öncelikli başlıkları arasındadır. Paylaşımlı bisiklet sistemleri; kullanıcıya esnek mobilite sunarken, doğru kurgulandığında bisiklet filosu, istasyon kapasitesi ve kullanıcı davranışları hakkında ölçülebilir veri üretir. Bu verinin güvenilir olması için istasyon uçlarında Nesnelerin İnterneti (IoT) bileşenleriyle donatılmış sensör ve iletişim katmanları büyük önem taşır.</p>
+<p>Bu rapor, Muş Alparslan Üniversitesi Uygulamalı Bilimler Fakültesi Bilişim Sistemleri ve Teknolojileri Bölümü kapsamında yürütülen bitirme çalışmasının kuramsal ve teknik çıktılarını özetlemektedir. Çalışmanın yazılım ürünü Binelim adlı çok platformlu mobil uygulamadır; arka uç tarafında Supabase (PostgreSQL, kimlik doğrulama, RPC) kullanılmakta, istasyon verilerinde IoT cihaz kimliği, bağlantı durumu ve son canlılık (heartbeat) zamanı gibi alanlar uygulama modeline işlenmiştir.</p>
+<p>Danışman hocam Ali ÖZDEMİR'e ve arkadaşım Yusuf Sefa YETKİN teknik yönlendirmeleri ve süreç boyunca katkıları için minnettarlığımı ifade ederim.</p>
+<p style="margin-top:12pt"><strong>Mehmet ÇAYIR</strong></p>
+</div>
+
+<!-- İÇİNDEKİLER -->
+<div class="pb">
+<h2>İÇİNDEKİLER</h2>
+<div class="toc-line"><span>ÖNSÖZ</span><span class="dot"></span><span>3</span></div>
+<div class="toc-line"><span>İÇİNDEKİLER</span><span class="dot"></span><span>4</span></div>
+<div class="toc-line"><span>ÖZET</span><span class="dot"></span><span>5</span></div>
+<div class="toc-line"><span>ŞEKİLLER DİZİNİ</span><span class="dot"></span><span>6</span></div>
+<div class="toc-line"><span>TABLOLAR DİZİNİ</span><span class="dot"></span><span>6</span></div>
+<div class="toc-line"><span>1. GENEL BİLGİLER (GİRİŞ)</span><span class="dot"></span><span>7</span></div>
+<div class="toc-line indent"><span>1.1. Sürdürülebilir Mobilite ve Paylaşımlı Bisiklet</span><span class="dot"></span><span>7</span></div>
+<div class="toc-line indent"><span>1.2. Problem Tanımı ve Çalışmanın Amacı</span><span class="dot"></span><span>7</span></div>
+<div class="toc-line indent"><span>1.3. Kapsam, Varsayımlar ve Sınırlılıklar</span><span class="dot"></span><span>8</span></div>
+<div class="toc-line indent"><span>1.4. Benzer Sistemler ve Teknoloji Trendleri</span><span class="dot"></span><span>8</span></div>
+<div class="toc-line indent"><span>1.5. Çalışmada Kullanılan Yazılım ve Araçlar</span><span class="dot"></span><span>9</span></div>
+<div class="toc-line"><span>2. SİSTEM GEREKSİNİMLERİ VE ANALİZ</span><span class="dot"></span><span>9</span></div>
+<div class="toc-line"><span>3. VERİTABANI YAPISI VE BACKEND TASARIMI</span><span class="dot"></span><span>11</span></div>
+<div class="toc-line"><span>4. IoT ALTYAPISI VE İSTASYON ENTEGRASYONU</span><span class="dot"></span><span>19</span></div>
+<div class="toc-line"><span>5. MOBİL UYGULAMA TASARIMI VE KAYNAK KOD ANALİZİ</span><span class="dot"></span><span>26</span></div>
+<div class="toc-line"><span>6. TEST, DEĞERLENDİRME, SONUÇ VE ÖNERİLER</span><span class="dot"></span><span>37</span></div>
+<div class="toc-line"><span>KAYNAKLAR</span><span class="dot"></span><span>38</span></div>
+<div class="toc-line"><span>EKLER</span><span class="dot"></span><span>39</span></div>
+<div class="toc-line indent"><span>Ek-A. Örnek RPC İmzaları</span><span class="dot"></span><span>39</span></div>
+<div class="toc-line indent"><span>Ek-B. IoT Donanım Planlaması</span><span class="dot"></span><span>39</span></div>
+<div class="toc-line indent"><span>Ek-C. Yönetici Paneli (Admin Paneli)</span><span class="dot"></span><span>40</span></div>
+<div class="toc-line indent"><span>Ek-D. IoT Donanım Süreci — Güncelleme Notu</span><span class="dot"></span><span>57</span></div>
+</div>
+
+<!-- ÖZET -->
+<div class="pb">
+<h2>ÖZET</h2>
+<p>Kent içi ulaşımda paylaşımlı bisiklet sistemleri; kullanıcı deneyimi, operasyonel verimlilik ve sürdürülebilirlik hedefleri açısından giderek yaygınlaşmaktadır. Bu sistemlerin doğru işlemesi, istasyonların anlık doluluk durumu, bisiklet–istasyon eşleşmesi ve güvenli kiralama süreçlerinin tutarlı biçimde yönetilmesini gerektirir. İstasyon uçlarında yer alan IoT birimleri; manyetik / mekanik kilit geri bildirimi, slot doluluk algısı, enerji ve ağ durumu gibi ölçümleri merkeze ileterek hem kullanıcı arayüzünün güvenilirliğini hem de operasyon ekibinin müdahale süresini iyileştirebilir.</p>
+<p>Bu bitirme çalışmasında Binelim adlı mobil uygulama geliştirilmiştir. Uygulama Flutter çerçevesi ile yazılmış; kimlik doğrulama, ilişkisel veri ve sunucu tarafı iş kuralları için Supabase (PostgreSQL + Auth + RPC) kullanılmıştır. Harita görselleştirmesi OpenStreetMap karoları ile flutter_map üzerinden sağlanmış; QR kodlu kiralama akışı mobile_scanner ile desteklenmiştir. İstasyon modelinde <code>iot_device_id</code>, <code>iot_status</code> ve <code>last_heartbeat</code> alanları tanımlanmış; kullanıcı arayüzünde "IoT Durumu: Online/Offline" ve cihaz kimliği gösterimi yer almaktadır.</p>
+<p>Çalışmanın tamamlanan kısmı mobil istemci ve bulut ile entegre kiralama/bakiye akışlarıdır. Yönetici paneli ve sahadaki fiziksel IoT düğümünün üretim entegrasyonu rapor kapsamında yol haritası olarak tanımlanmış; mimari öneriler ve güvenlik başlıkları bu raporda sistematik şekilde ele alınmıştır.</p>
+<p><strong>Anahtar kelimeler:</strong> Paylaşımlı bisiklet, Nesnelerin İnterneti (IoT), mobil uygulama, Flutter, Supabase, PostgreSQL, akıllı şehir, Row Level Security, uzaktan prosedür çağrısı (RPC).</p>
+</div>
+
+<!-- ŞEKİLLER DİZİNİ -->
+<div class="pb">
+<h2>ŞEKİLLER DİZİNİ</h2>
+<table>
+<tr><td>Şekil 1</td><td>Veritabanı Entity (Varlık-İlişki) Diyagramı</td></tr>
+<tr><td>Şekil 2</td><td>maintenance_logs Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 3</td><td>bikes Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 4</td><td>app_settings Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 5</td><td>rentals Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 6</td><td>stations Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 7</td><td>transactions Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 8</td><td>users Tablosu – Alan ve Kısıt Detayları</td></tr>
+<tr><td>Şekil 4.1</td><td>ESP32 Mikrodenetleyici (ESP32-SOLO-1)</td></tr>
+<tr><td>Şekil 4.2</td><td>RFID-RC522 NFC/RFID Okuyucu Modülü</td></tr>
+<tr><td>Şekil 4.3</td><td>Kilit Mekanizması Bileşenleri</td></tr>
+<tr><td>Şekil 4.4</td><td>Kilit Mekanizması Montaj Görünümü (CAD Tasarımı)</td></tr>
+<tr><td>Şekil 4.5</td><td>Step Motor Tutucu - 3D Baskı Parça</td></tr>
+<tr><td>Şekil 4.6</td><td>Fiziksel Prototip: RFID Okuyuculu İstasyon Birimi</td></tr>
+<tr><td>Şekil 5.1–5.11</td><td>Uygulama Ekran Görüntüleri (Android)</td></tr>
+</table>
+
+<h2>TABLOLAR DİZİNİ</h2>
+<table>
+<tr><td>Tablo 1</td><td>İşlevsel gereksinim özeti (FR)</td></tr>
+<tr><td>Tablo 2</td><td>İşlevsel olmayan gereksinim özeti (NFR)</td></tr>
+<tr><td>Tablo 3a</td><td>stations tablosu alan analizi</td></tr>
+<tr><td>Tablo 3b</td><td>bikes tablosu alan analizi</td></tr>
+<tr><td>Tablo 3c</td><td>users tablosu alan analizi</td></tr>
+<tr><td>Tablo 3d</td><td>rentals tablosu alan analizi</td></tr>
+<tr><td>Tablo 3e</td><td>transactions tablosu alan analizi</td></tr>
+<tr><td>Tablo 4</td><td>Kullanılan RPC uçları ve görevleri</td></tr>
+<tr><td>Tablo 5</td><td>Mobil modül – dosya eşlemesi</td></tr>
+<tr><td>Tablo 6</td><td>IoT telemetri alanları – uygulama karşılığı</td></tr>
+</table>
+</div>
+
+<!-- BÖLÜM 1 -->
+<div class="pb">
+<h2>1. GENEL BİLGİLER (GİRİŞ)</h2>
+<h3>1.1. Sürdürülebilir Mobilite ve Paylaşımlı Bisiklet</h3>
+<p>Küresel ölçekte şehirler; trafik sıkışıklığı, hava kalitesi ve enerji verimliliği baskıları altında yeni ulaşım politikaları üretmektedir. Bisiklet paylaşımı, özellikle kampüs, iş merkezi ve yoğun konut bölgelerinde, toplu taşıma ile entegre "ilk/son kilometre" çözümlerinden biri olarak öne çıkmaktadır. Paylaşımlı sistemlerin operasyonel başarısı; kullanıcıların doluluk bilgisine güvenmesi, ödeme/kredi mekanizmalarının şeffaflığı ve arıza/kötüye kullanım senaryolarına karşı kontrollerin varlığı ile doğrudan ilişkilidir.</p>
+<p>Geleneksel manuel sayım veya saha personeline dayalı güncellemeler; ölçek büyüdükçe gecikmeye ve tutarsız kullanıcı deneyimine yol açar. IoT tabanlı istasyon düğümleri bu ihtiyacın mühendislik karşılığıdır: sınır cihaz (edge) üzerinde toplanan sinyaller, güvenli iletişim kanalı ile buluta aktarılır ve uygulama katmanında görünür hale gelir.</p>
+
+<h3>1.2. Problem Tanımı ve Çalışmanın Amacı</h3>
+<p><strong>Problem:</strong> Paylaşımlı bisiklet kullanıcısı; istasyonların coğrafi konumunu, müsait bisiklet ve boş park slotu bilgisini, IoT bağlantı durumunu ve kiralama sürecini tek bir mobil kanaldan yönetmek istemektedir. Operasyon tarafında ise bisiklet–istasyon eşleşmesi ve kiralama yaşam döngüsü (başlatma, sürmekte, bitirme) veri tabanında tutarlı olmalıdır.</p>
+<p><strong>Amaç:</strong> (1) Çok platformlu mobil istemci geliştirmek, (2) Supabase üzerinde kimlik doğrulama ve sunucu tarafı iş kurallarını kullanmak, (3) istasyon veri modelinde IoT alanlarını tanımlayıp arayüzde görünür kılmak, (4) IoT entegrasyonunun hedef mimarisini bitirme raporu düzeyinde bilimsel ve teknik çerçevede belgelemek.</p>
+
+<h3>1.3. Kapsam, Varsayımlar ve Sınırlılıklar</h3>
+<p><strong>Kapsam (teslim edilen):</strong> Flutter ile Binelim mobil uygulaması; kayıt/giriş/şifre sıfırlama, harita ve istasyon listesi, istasyon detayı (müsait bisiklet, slot, IoT kartı), QR ile kiralama, aktif kiralama ve geçmiş, cüzdan ve profil modülleri.</p>
+<p><strong>Sınırlılıklar:</strong> Yönetici paneli ve sahaya yerleştirilmiş IoT prototipinin uçtan uca üretim entegrasyonu bu raporun yazım anında "planlanan/ileri aşama" olarak tanımlanmıştır. Gerçek kullanıcı kitlesi ile geniş ölçekli alan testi verisi raporda zorunlu tutulmamıştır.</p>
+<p><strong>Varsayımlar:</strong> İstemci internete erişebilir; Supabase projesi yapılandırılmıştır; RPC ve RLS politikaları proje veritabanı ile uyumludur.</p>
+
+<h3>1.4. Benzer Sistemler ve Teknoloji Trendleri</h3>
+<p>Ticari paylaşımlı bisiklet operatörleri genelde mobil uygulama + bulut + sahada kilit/dock donanımı kombinasyonunu kullanır. Akademik literatürde; kablosuz sensör ağları, düşük güçlü gömülü işlemciler, MQTT protokolü ve TLS ile uçtan uca şifreli iletişim sıkça önerilen çözümler arasındadır.</p>
+
+<h3>1.5. Çalışmada Kullanılan Yazılım ve Araçlar</h3>
+<h4>1.5.1. Flutter ve Dart</h4>
+<p>Flutter; tek kod tabanı ile Android ve iOS hedefleyen UI araç takımıdır. Binelim'de Material bileşenleri, durum yönetimi için Stateful widget yapısı ve servis sınıfları ile sunum ve iş kuralları ayrımı hedeflenmiştir.</p>
+<h4>1.5.2. Supabase ve PostgreSQL</h4>
+<p>Supabase; Auth, Postgres ve otomatik REST API sunar. Kritik işlemler RPC ile merkezileştirilmiştir. Row Level Security ile tablo düzeyinde erişim kısıtlaması sağlanabilir.</p>
+<h4>1.5.3. Harita ve QR</h4>
+<p>OpenStreetMap tabanlı harita, lisans ve maliyet avantajı ile projede tercih edilmiştir. QR tarama modülü kullanıcıya hızlı bisiklet seçimi sağlar.</p>
+</div>
+
+<!-- BÖLÜM 2 -->
+<div class="pb">
+<h2>2. SİSTEM GEREKSİNİMLERİ VE ANALİZ</h2>
+<h3>2.1. Paydaşlar ve Aktörler</h3>
+<p><strong>Son kullanıcı:</strong> Uygulama ile kayıt olur, bisiklet kiralar, ödeme/bakiye işlemlerini yürütür.</p>
+<p><strong>Sistem yöneticisi / operasyon:</strong> (Planlanan) İstasyon ve filo yönetimi, arıza müdahalesi.</p>
+<p><strong>IoT cihazı:</strong> İstasyon uç birimi; durum ve ölçüm üretir.</p>
+<p><strong>Bulut platformu:</strong> Veri saklama, kimlik doğrulama, iş kuralları.</p>
+
+<h3>2.2. İşlevsel Gereksinimler</h3>
+<p><strong>Tablo 1. İşlevsel gereksinim özeti</strong></p>
+<table>
+<tr><th>Kod</th><th>Açıklama</th><th>Durum</th></tr>
+<tr><td>FR-01</td><td>Kullanıcı kayıt ve oturum açma (e-posta)</td><td>Evet</td></tr>
+<tr><td>FR-02</td><td>Şifre sıfırlama (deep link)</td><td>Evet</td></tr>
+<tr><td>FR-03</td><td>Haritada istasyon gösterimi ve konum izni</td><td>Evet</td></tr>
+<tr><td>FR-04</td><td>İstasyon listesi ve detay; müsait bisiklet / boş slot</td><td>Evet</td></tr>
+<tr><td>FR-05</td><td>İstasyonda IoT durumu ve cihaz kimliğinin gösterimi</td><td>Evet (model + UI)</td></tr>
+<tr><td>FR-06</td><td>QR / manuel kod ile kiralama başlatma</td><td>Evet</td></tr>
+<tr><td>FR-07</td><td>Aktif kiralama izleme ve sonlandırma</td><td>Evet</td></tr>
+<tr><td>FR-08</td><td>Kiralama geçmişi</td><td>Evet</td></tr>
+<tr><td>FR-09</td><td>Cüzdan ve bakiye yükleme</td><td>Evet</td></tr>
+<tr><td>FR-10</td><td>Profil görüntüleme / düzenleme</td><td>Evet</td></tr>
+<tr><td>FR-11</td><td>Admin panel işlevleri</td><td>Tamamlandı ✓</td></tr>
+<tr><td>FR-12</td><td>Sahada doğrulanmış IoT donanım entegrasyonu</td><td>Planlanan</td></tr>
+</table>
+
+<h3>2.3. İşlevsel Olmayan Gereksinimler</h3>
+<p><strong>Tablo 2. İşlevsel olmayan gereksinim özeti</strong></p>
+<table>
+<tr><th>Kod</th><th>Başlık</th><th>Beklenti</th></tr>
+<tr><td>NFR-01</td><td>Güvenlik</td><td>TLS, JWT tabanlı oturum; kritik işlemlerde RPC</td></tr>
+<tr><td>NFR-02</td><td>Ölçeklenebilirlik</td><td>PostgreSQL indeksleri ve connection pooling (Supabase)</td></tr>
+<tr><td>NFR-03</td><td>Kullanılabilirlik</td><td>Türkçe arayüz, anlaşılır hata mesajları</td></tr>
+<tr><td>NFR-04</td><td>Taşınabilirlik</td><td>Android ve iOS için Flutter</td></tr>
+<tr><td>NFR-05</td><td>Bakım</td><td>Servis/modül ayrımı (auth, station, rental)</td></tr>
+</table>
+
+<h3>2.4. Kullanım Senaryoları</h3>
+<p><strong>Senaryo A — Kayıt ve ilk kiralama:</strong> Kullanıcı kayıt olur, bakiyesini yükler, haritadan istasyon seçer, müsait bisiklete "Kirala" ile başlatır veya QR kullanır.</p>
+<p><strong>Senaryo B — Aktif kiralama ve iade:</strong> Kullanıcı aktif kiralama ekranından süreyi izler; başka istasyonda iade işlemini tamamlar (iş kuralı sunucuda).</p>
+<p><strong>Senaryo C — IoT offline:</strong> İstasyon <code>iot_status</code> değeri offline ise arayüz kullanıcıyı görsel olarak uyarır; operasyon ekibi müdahale edebilir.</p>
+</div>
+
+<!-- BÖLÜM 3 -->
+<div class="pb">
+<h2>3. VERİTABANI YAPISI VE BACKEND TASARIMI</h2>
+<h3>3.1. Supabase ve PostgreSQL Mimarisi</h3>
+<p>İlişkisel model; tekilleştirme (normalizasyon), bütünlük kısıtları ve indekslerle desteklenir. İstemci tarafında doğrudan tablo yazımı yerine; kiralama gibi işlemler RPC ile atomik işlem (transaction) mantığına yaklaştırılabilir. Bu, yarış durumlarını (race conditions) azaltmaya yardımcı olur.</p>
+
+<h3>3.2. Varlık–İlişki Diyagramı (Entity Diagram)</h3>
+<p>Aşağıdaki diyagram, Supabase üzerindeki Binelim veritabanının tüm tablolarını ve aralarındaki ilişkileri göstermektedir. Tablolar arasındaki kesik çizgiler yabancı anahtar (foreign key) ilişkilerini temsil etmektedir.</p>
+<p class="fig">Şekil 1. Veritabanı Entity (Varlık-İlişki) Diyagramı — Supabase Table Editor</p>
+
+<h3>3.3. Tablo Yapıları ve Alan Analizleri</h3>
+<p>Her tablonun birincil anahtarı UUID tipindedir. Yabancı anahtarlar (foreign key) ilişkileri entity diyagramında gösterilmiş olup aşağıda her tablonun alan detayları Supabase Table Editor ekran görüntüleriyle birlikte sunulmaktadır.</p>
+
+<h4>3.3.1. maintenance_logs Tablosu</h4>
+<p class="fig">Şekil 2. maintenance_logs Tablosu – Alan ve Kısıt Detayları</p>
+<p>Bisikletlere yapılan bakım işlemlerinin kaydedildiği tablodur. <code>bike_id</code> alanı bikes tablosuna yabancı anahtar ile bağlıdır (NON-NULLABLE). Bakım tarihi (<code>maintenance_date</code>) ve sorumlu kişi (<code>performed_by</code>) bilgisi opsiyonel (NULLABLE) alanlarda tutulmaktadır.</p>
+
+<h4>3.3.2. bikes Tablosu</h4>
+<p class="fig">Şekil 3. bikes Tablosu – Alan ve Kısıt Detayları</p>
+<p>Sistemdeki tüm bisikletlerin bilgilerini içerir. <code>qr_code</code> alanı UNIQUE kısıtlıdır. <code>station_id</code> yabancı anahtar ile stations tablosuna bağlıdır (NULLABLE — bisiklet kiralamada iken istasyonsuz olabilir). <code>is_active</code> ve <code>is_reserved</code> bayrakları operasyonel durumu belirtir.</p>
+
+<h4>3.3.3. app_settings Tablosu</h4>
+<p class="fig">Şekil 4. app_settings Tablosu – Alan ve Kısıt Detayları</p>
+<p>Uygulamanın dinamik parametrelerini tutan merkezi konfigürasyon tablosudur. Dakika başı ücret (<code>price_per_minute</code>), minimum/maksimum bakiye yükleme (<code>min_topup</code>, <code>max_topup</code>) ve minimum kiralama bakiyesi (<code>min_rental_balance</code>) alanları numeric tipindedir.</p>
+
+<h4>3.3.4. rentals Tablosu</h4>
+<p class="fig">Şekil 5. rentals Tablosu – Alan ve Kısıt Detayları</p>
+<p>Kiralama yaşam döngüsünü takip eden ana tablodur. <code>user_id</code>, <code>bike_id</code> ve <code>station_start_id</code> zorunlu (NON-NULLABLE) yabancı anahtarlardır. <code>station_end_id</code> iade tamamlandığında doldurulduğundan NULLABLE bırakılmıştır. Başlangıç/bitiş zamanları timestamptz tipindedir.</p>
+
+<h4>3.3.5. stations Tablosu</h4>
+<p class="fig">Şekil 6. stations Tablosu – Alan ve Kısıt Detayları</p>
+<p>İstasyon bilgilerini ve IoT entegrasyon alanlarını barındıran kritik tablodur. <code>iot_device_id</code> alanı UNIQUE kısıtlıdır; her istasyona yalnızca bir IoT cihazı atanabilir. <code>iot_status</code> bağlantı durumunu, <code>last_heartbeat</code> ise son canlılık zamanını tutar. Bu alanlar mobil uygulamada "IoT Durumu: Online/Offline" rozeti olarak gösterilir.</p>
+
+<h4>3.3.6. transactions Tablosu</h4>
+<p class="fig">Şekil 7. transactions Tablosu – Alan ve Kısıt Detayları</p>
+<p>Kullanıcı bakiye hareketlerini kaydeden finansal tablodur. <code>user_id</code> zorunlu yabancı anahtardır; <code>rental_id</code> ise kiralama işlemine bağlı olduğunda doldurulur (NULLABLE). <code>type</code> alanı işlem tipini (ödeme, yükleme vb.) metin olarak tutar.</p>
+
+<h4>3.3.7. users Tablosu</h4>
+<p class="fig">Şekil 8. users Tablosu – Alan ve Kısıt Detayları</p>
+<p>Uygulama kullanıcılarının profil ve bakiye bilgilerini tutan tablodur. <code>email</code> alanı UNIQUE kısıtlı ve zorunludur. <code>is_admin</code> bayrak değişkeni yönetici rolünü belirtir. <code>balance</code> cüzdan bakiyesini numeric olarak tutar.</p>
+
+<p><strong>Tablo 3a. stations tablosu — alan analizi</strong></p>
+<table>
+<tr><th>Alan</th><th>Tip</th><th>Kısıt / Açıklama</th></tr>
+<tr><td>id</td><td>uuid</td><td>PRIMARY KEY, NON-NULLABLE</td></tr>
+<tr><td>name</td><td>text</td><td>NON-NULLABLE — İstasyon adı</td></tr>
+<tr><td>address</td><td>text</td><td>NULLABLE — Adres metni</td></tr>
+<tr><td>latitude</td><td>numeric</td><td>NON-NULLABLE — Enlem koordinatı</td></tr>
+<tr><td>longitude</td><td>numeric</td><td>NON-NULLABLE — Boylam koordinatı</td></tr>
+<tr><td>total_slots</td><td>int4</td><td>NON-NULLABLE — Toplam park kapasitesi</td></tr>
+<tr><td>iot_device_id</td><td>text</td><td>UNIQUE, NON-NULLABLE — IoT cihaz kimliği</td></tr>
+<tr><td>iot_status</td><td>text</td><td>NULLABLE — Bağlantı durumu (online/offline)</td></tr>
+<tr><td>last_heartbeat</td><td>timestamptz</td><td>NULLABLE — Son canlılık zaman damgası</td></tr>
+<tr><td>available_bikes</td><td>int4</td><td>NON-NULLABLE — Müsait bisiklet sayısı</td></tr>
+</table>
+
+<p><strong>Tablo 3b. bikes tablosu — alan analizi</strong></p>
+<table>
+<tr><th>Alan</th><th>Tip</th><th>Kısıt / Açıklama</th></tr>
+<tr><td>id</td><td>uuid</td><td>PRIMARY KEY, NON-NULLABLE</td></tr>
+<tr><td>qr_code</td><td>text</td><td>UNIQUE, NON-NULLABLE — Benzersiz QR kodu</td></tr>
+<tr><td>station_id</td><td>uuid</td><td>FOREIGN KEY, NULLABLE — Bulunduğu istasyon</td></tr>
+<tr><td>slot_number</td><td>int4</td><td>NULLABLE — Dock sıra numarası</td></tr>
+<tr><td>is_active</td><td>bool</td><td>NON-NULLABLE — Operasyonel durum bayrağı</td></tr>
+<tr><td>is_reserved</td><td>bool</td><td>NON-NULLABLE — Rezervasyon bayrağı</td></tr>
+<tr><td>created_at</td><td>timestamptz</td><td>NULLABLE — Kayıt tarihi</td></tr>
+</table>
+
+<p><strong>Tablo 3c. users tablosu — alan analizi</strong></p>
+<table>
+<tr><th>Alan</th><th>Tip</th><th>Kısıt / Açıklama</th></tr>
+<tr><td>id</td><td>uuid</td><td>PRIMARY KEY — Auth ile uyumlu kullanıcı kimliği</td></tr>
+<tr><td>email</td><td>text</td><td>UNIQUE, NON-NULLABLE</td></tr>
+<tr><td>password_hash</td><td>text</td><td>NON-NULLABLE — Şifre özeti</td></tr>
+<tr><td>full_name</td><td>text</td><td>NULLABLE — Tam ad</td></tr>
+<tr><td>phone</td><td>text</td><td>NULLABLE — Telefon</td></tr>
+<tr><td>is_admin</td><td>bool</td><td>NON-NULLABLE — Yönetici bayrağı</td></tr>
+<tr><td>balance</td><td>numeric</td><td>NON-NULLABLE — Cüzdan bakiyesi</td></tr>
+<tr><td>created_at</td><td>timestamptz</td><td>NULLABLE — Kayıt tarihi</td></tr>
+</table>
+
+<p><strong>Tablo 3d. rentals tablosu — alan analizi</strong></p>
+<table>
+<tr><th>Alan</th><th>Tip</th><th>Kısıt / Açıklama</th></tr>
+<tr><td>id</td><td>uuid</td><td>PRIMARY KEY</td></tr>
+<tr><td>user_id</td><td>uuid</td><td>FOREIGN KEY, NON-NULLABLE</td></tr>
+<tr><td>bike_id</td><td>uuid</td><td>FOREIGN KEY, NON-NULLABLE</td></tr>
+<tr><td>station_start_id</td><td>uuid</td><td>FOREIGN KEY, NON-NULLABLE — Başlangıç istasyonu</td></tr>
+<tr><td>station_end_id</td><td>uuid</td><td>FOREIGN KEY, NULLABLE — Bitiş istasyonu</td></tr>
+<tr><td>start_time</td><td>timestamptz</td><td>NULLABLE — Kiralama başlangıcı</td></tr>
+<tr><td>end_time</td><td>timestamptz</td><td>NULLABLE — Kiralama bitişi</td></tr>
+<tr><td>status</td><td>text</td><td>NON-NULLABLE — Kiralama durumu</td></tr>
+<tr><td>total_price</td><td>numeric</td><td>NON-NULLABLE — Toplam ücret</td></tr>
+</table>
+
+<p><strong>Tablo 3e. transactions tablosu — alan analizi</strong></p>
+<table>
+<tr><th>Alan</th><th>Tip</th><th>Kısıt / Açıklama</th></tr>
+<tr><td>id</td><td>uuid</td><td>PRIMARY KEY</td></tr>
+<tr><td>user_id</td><td>uuid</td><td>FOREIGN KEY, NON-NULLABLE — İşlem sahibi</td></tr>
+<tr><td>rental_id</td><td>uuid</td><td>FOREIGN KEY, NULLABLE — İlgili kiralama</td></tr>
+<tr><td>amount</td><td>numeric</td><td>NON-NULLABLE — İşlem tutarı</td></tr>
+<tr><td>type</td><td>text</td><td>NON-NULLABLE — İşlem tipi (ödeme / yükleme)</td></tr>
+<tr><td>description</td><td>text</td><td>NULLABLE — Açıklama</td></tr>
+<tr><td>created_at</td><td>timestamptz</td><td>NULLABLE — İşlem tarihi</td></tr>
+</table>
+</div>
+
+<!-- RPC + RLS -->
+<div class="pb">
+<h3>3.4. Uzaktan Prosedür Çağrıları (RPC)</h3>
+<p>Tablo 4'te listelenen RPC uçları, istemci tarafındaki karmaşık kontrolleri azaltır ve sunucunun iş kuralı otoritesini güçlendirir.</p>
+<p><strong>Tablo 4. Kullanılan RPC uçları ve görevleri</strong></p>
+<table>
+<tr><th>RPC Adı</th><th>Görev</th></tr>
+<tr><td>get_stations_with_bikes</td><td>İstasyon listesi ve müsait bisiklet sayıları</td></tr>
+<tr><td>get_bikes_at_station</td><td>Belirli istasyondaki bisiklet satırları</td></tr>
+<tr><td>find_bike_by_qr</td><td>QR kodu ile bisiklet bulma</td></tr>
+<tr><td>start_rental</td><td>Kiralama yaşam döngüsü — başlatma</td></tr>
+<tr><td>end_rental</td><td>Kiralama yaşam döngüsü — sonlandırma</td></tr>
+<tr><td>Bakiye / profil RPC'leri</td><td>Bakiye, aktif kiralama, profil güncelleme</td></tr>
+</table>
+
+<h3>3.5. RLS ve Güvenlik Protokolleri</h3>
+<p>Row Level Security; her satır için erişim politikası tanımlanmasına imkân verir. Güvenlik açısından IoT cihazları için ayrı kimlik (cihaz sertifikası, imzalı token veya gateway üzerinden tek giriş) tercih edilmelidir; mobil kullanıcı JWT'si ile donanım kimliği birbirine karıştırılmamalıdır.</p>
+</div>
+
+<!-- BÖLÜM 4 -->
+<div class="pb">
+<h2>4. IoT ALTYAPISI VE İSTASYON ENTEGRASYONU</h2>
+<h3>4.1. IoT Kavram Çerçevesi ve İstasyon Uçları</h3>
+<p>Nesnelerin İnterneti (IoT); fiziksel dünyadan veri toplayabilen sensörler, bu verileri işleyen gömülü işlemciler ve toplanan verileri ağ üzerinden ileten iletişim bileşenlerinin bir araya gelmesiyle oluşan ekosistemi ifade eder. Paylaşımlı bisiklet istasyonunda bu veriler; doluluk durumu, kilit mekanik geri bildirimi, enerji seviyesi ve cihaz sağlık bilgisi gibi başlıklar altında toplanabilir.</p>
+<p>Geleneksel manuel sayım veya saha personeline dayalı güncellemeler, ölçek büyüdükçe gecikmeye ve tutarsız kullanıcı deneyimine yol açar. IoT tabanlı istasyon düğümleri bu ihtiyacın mühendislik karşılığıdır: sınır cihaz (edge) üzerinde toplanan sinyaller, güvenli iletişim kanalı aracılığıyla buluta aktarılır ve mobil uygulama katmanında kullanıcıya görünür hale gelir.</p>
+
+<h3>4.2. Referans Donanım ve Sensör Mantığı</h3>
+<p>Bu çalışmada geliştirilen IoT tabanlı istasyon sistemi, piyasada hazır bulunan yüksek maliyetli çözümler yerine özgün ve düşük maliyetli bir donanım yaklaşımı benimsemektedir. Sistem; bir mikrodenetleyici, NFC/RFID okuyucu modülü, adım motoru (step motor) ve 3D yazıcı ile üretilmiş özel kilit mekanizmasından oluşmaktadır.</p>
+
+<h4>4.2.1. Donanım Bileşenleri</h4>
+<table>
+<tr><th>Bileşen</th><th>Açıklama</th></tr>
+<tr><td>ESP32 Mikrodenetleyici</td><td>Sistemin ana kontrol birimidir. Dahili Wi-Fi modülü sayesinde bulut platformuyla (Supabase) güvenli haberleşmeyi sağlar. Düşük güç tüketimi ve geniş GPIO desteğiyle IoT uygulamaları için tercih edilen bir platformdur.</td></tr>
+<tr><td>RFID-RC522 Modülü</td><td>Bisiklet üzerine yapıştırılan pasif RFID etiketlerini okumak için kullanılır. SPI protokolü üzerinden ESP32 ile haberleşir ve her bisiklete özgü benzersiz kimliği (UID) okuyarak sistemin bisikleti tanımasını sağlar.</td></tr>
+<tr><td>Step Motor</td><td>Kilit mekanizmasının fiziksel olarak açılıp kapanmasını sağlar. Kilit kolunu döndürmek için hassas adım kontrolü sunar; bu sayede bisiklet hem kilitlenebilir hem de serbest bırakılabilir.</td></tr>
+<tr><td>3D Baskı Kilit Mekanizması</td><td>Step motor tarafından kontrol edilen ve bisikleti fiziksel olarak sabitleyen özel tasarım parçadır. Mekanik dayanıklılık, modülerlik ve bakım kolaylığı göz önünde bulundurularak tasarlanmış; geleneksel solenoid tabanlı kilitlerin yerini alan düşük maliyetli özgün bir çözümdür.</td></tr>
+</table>
+
+<p class="fig">Şekil 4.1. ESP32 Mikrodenetleyici (ESP32-SOLO-1)</p>
+<p class="fig">Şekil 4.2. RFID-RC522 NFC/RFID Okuyucu Modülü</p>
+
+<h4>4.2.2. 3D Baskı ile Üretilen Kilit Mekanizması Parçaları</h4>
+<p>Geliştirilen kilit mekanizması, solenoid tabanlı hazır çözümlerin aksine 3D yazıcı ile üretilen dört ana parçadan oluşmaktadır. Bu yaklaşım sayesinde hem maliyet önemli ölçüde düşürülmüş hem de mekanizmanın ihtiyaca göre özelleştirilebilmesi sağlanmıştır. Tasarımda mekanik dayanıklılık, modülerlik ve saha koşullarında bakım kolaylığı temel kriterler olarak belirlenmiştir.</p>
+<p class="fig">Şekil 4.3. Kilit Mekanizması Bileşenleri: (1) Gövde Yatağı, (2) Kilit Kolu, (3) Döner Merkez, (4) Adım Motoru</p>
+<ul>
+  <li><strong>Gövde Yatağı (Base Housing):</strong> Mekanizmanın istasyon üzerine sabitlendiği ana taşıyıcı yapıdır. Bisikletin ön çatalını veya gidonunu tutacak şekilde yarım daire şeklinde tasarlanmıştır. Yüksek gerilme dayanımı gerektiren bu parça, PLA veya PETG malzeme ile basılmıştır.</li>
+  <li><strong>Kilit Kolu (Locking Arm):</strong> Step motor tarafından döndürülerek bisiklet çatalını fiziksel olarak sabitleyen ve serbest bırakan hareketli kolun ta kendisidir. Kavisli geometrisi sayesinde bisikletin güvenli biçimde kilitlenmesine olanak tanır.</li>
+  <li><strong>Döner Merkez (Rotary Hub):</strong> Step motorun milini kilit koluna bağlayan ara parçadır. Motor milindeki dönel hareketi kolun doğrusal kilitleme hareketine dönüştürür. Merkezi üçgen kesit, motorun torkunu kayıpsız iletecek şekilde tasarlanmıştır.</li>
+  <li><strong>Adım Motoru (Step Motor):</strong> Kilitleme mekanizmasının hareketini sağlayan aktüatördür. Hassas adım kontrolü sayesinde kilit kolu doğru açıya konumlandırılır ve bisiklet istenilen anda kilitlenip açılabilir.</li>
+</ul>
+<p class="fig">Şekil 4.4. Kilit Mekanizması Montaj Görünümü (CAD Tasarımı)</p>
+<p class="fig">Şekil 4.5. Step Motor Tutucu - 3D Baskı Parça</p>
+<p>Şekil 4.5'te görülen yeşil parça, adım motorunu istasyon gövdesine sabitlemek amacıyla özel olarak tasarlanmış step motor tutucudur. Bu parça, motorun titreşimden korunmasını ve kilit mekanizmasıyla hizalı kalmasını sağlar.</p>
+<p class="fig">Şekil 4.6. Fiziksel Prototip: RFID Okuyuculu İstasyon Birimi</p>
+<p>Şekil 4.6'da üretilen fiziksel prototip görülmektedir. 3D baskı ile üretilmiş gövde içerisine RFID-RC522 modülü yerleştirilmiş, istasyon birimi gerçek koşullarda test edilmek üzere hazır hale getirilmiştir.</p>
+</div>
+
+<div class="pb">
+<h3>4.3. Akıllı Kilit Mekanizması Tasarımı</h3>
+<p>Bu çalışmada, paylaşımlı bisiklet sistemlerinde yaygın olarak kullanılan hazır kilit mekanizmaları yerine özgün ve düşük maliyetli bir çözüm geliştirilmiştir. Geleneksel sistemlerde sıklıkla tercih edilen solenoid tabanlı kilit yapıları yerine, bu projede 3D yazıcı ile üretilmiş özel bir kilit mekanizması kullanılmıştır.</p>
+<p>Geliştirilen mekanizma; mekanik dayanıklılık, modülerlik ve bakım kolaylığı göz önünde bulundurularak tasarlanmıştır. Bu yaklaşım sayesinde sistemin hem maliyeti düşürülmüş hem de özelleştirilebilirliği artırılmıştır.</p>
+
+<h3>4.4. İletişim, Telemetri ve Bulut Entegrasyonu</h3>
+<p>İstasyon birimi ile bulut platformu arasındaki iletişim HTTPS protokolü üzerinden gerçekleştirilmektedir. ESP32, Supabase üzerindeki RPC (Uzak Prosedür Çağrısı) uçlarını doğrudan çağırarak kilit durumu, RFID okumaları ve cihaz sağlık bilgilerini merkeze iletir.</p>
+<p>Önerilen telemetri akışı şu şekilde işlemektedir:</p>
+<pre>İstasyon (ESP32) → HTTPS → Supabase Edge Function → PostgreSQL</pre>
+<p>Bu mimaride mobil uygulama, istasyon birimine doğrudan bağlanmaz; güvenilir tek veri kaynağı olarak bulut platformu kullanılır. Bu yaklaşım; ölçeklenebilirlik, güvenlik ve tutarlılık açısından kritik avantajlar sağlar.</p>
+
+<h3>4.5. Kiralama (Kilidi Açma) Süreci</h3>
+<p>Bisiklet kiralama işlemi, kullanıcı isteğinin mobil uygulama üzerinden sunucuya iletilmesiyle başlar. Süreç aşağıdaki adımlarla gerçekleşmektedir:</p>
+<ol>
+  <li>Kullanıcı mobil uygulama üzerinden bir istasyon ve bisiklet seçer.</li>
+  <li>Kullanıcının kiralama isteği Supabase sunucusuna iletilir.</li>
+  <li>Sunucu, seçilen bisiklete ait RFID etiket kimliğini (UID) tespit eder.</li>
+  <li>Bu kimlik, ilgili istasyon birimine (ESP32) iletilir.</li>
+  <li>ESP32, hedef RFID UID'si ile istasyondaki okumayı eşleştirerek step motoru tetikler.</li>
+  <li>Step motor kilit kolunu açık konuma getirir; bisiklet fiziksel olarak serbest kalır.</li>
+  <li>Eş zamanlı olarak sunucu tarafında kiralama oturumu başlatılır ve kullanıcı-bisiklet eşleşmesi kaydedilir.</li>
+</ol>
+<p>Bu yapı sayesinde sistemde veri tutarlılığı sağlanır ve kullanıcı-bisiklet eşleşmesi güvenli bir şekilde gerçekleştirilir.</p>
+
+<h3>4.6. İade (Kilitleme) Süreci</h3>
+<p>Bisiklet iade süreci, kullanıcının bisikleti istasyona getirmesiyle otomatik olarak tetiklenir. Bu süreç aşağıdaki adımlarla gerçekleşmektedir:</p>
+<ol>
+  <li>Kullanıcı bisikleti istasyona fiziksel olarak yerleştirir.</li>
+  <li>İstasyon üzerindeki RFID okuyucu (RC522 modülü), bisiklet çatalına yapıştırılmış RFID etiketini algılar.</li>
+  <li>Okunan benzersiz kimlik (UID), ESP32 tarafından işlenir.</li>
+  <li>Sistem, ilgili bisikletin aktif bir kiralama oturumuna sahip olup olmadığını sunucu üzerinden sorgular.</li>
+  <li>Eğer kiralama aktif ise: Step motor tetiklenir ve kilit kolu kapalı konuma geçirilir. Bisiklet fiziksel olarak sabitlenir. Sunucuya "kiralama sonlandırıldı" bilgisi gönderilir ve oturum kapatılır. Kullanıcı cüzdanından kiralama ücreti düşülür.</li>
+</ol>
+<p>Bu süreç sayesinde hem fiziksel güvenlik sağlanmakta hem de veritabanı ile senkronizasyon korunmaktadır.</p>
+
+<h3>4.7. Uygulama Modelinde IoT Alanları (StationModel)</h3>
+<p>Mobil istemci tarafında istasyon varlığı, veritabanındaki IoT alanlarıyla doğrudan eşleştirilen bir model üzerinden temsil edilir. Bu model, arayüzde "IoT Durumu: Online/Offline" rozeti olarak görünür hale getirilmiştir.</p>
+<table>
+<tr><th>Veri Katmanı (DB)</th><th>Mobil Model</th></tr>
+<tr><td>iot_device_id</td><td>iotDeviceId</td></tr>
+<tr><td>iot_status</td><td>iotStatus / isOnline</td></tr>
+<tr><td>last_heartbeat</td><td>lastHeartbeat</td></tr>
+</table>
+
+<h3>4.8. Güvenlik ve Cihaz Kimlik Yönetimi</h3>
+<p>IoT cihazlarının ağa dahil edilmesi, siber saldırı yüzeyini genişletmektedir. Bu nedenle sistem güvenliği aşağıdaki ilkeler doğrultusunda tasarlanmıştır:</p>
+<ul>
+  <li>Her istasyon birimi benzersiz bir cihaz kimliğiyle (<code>iot_device_id</code>) tanımlanır.</li>
+  <li>Tüm iletişim TLS/HTTPS şifrelemesiyle güvence altına alınır.</li>
+  <li>Tekrar saldırılarına (replay attack) karşı nonce/timestamp mekanizması önerilmektedir.</li>
+  <li>Cihaz kimlik anahtarları mobil uygulama paketinde gömülü tutulmaz; sunucu tarafında yönetilir.</li>
+  <li>Mobil kullanıcı JWT tokeni ile donanım kimlik bilgileri kesinlikle birbirine karıştırılmamalıdır.</li>
+</ul>
+
+<h3>4.9. Mevcut Durum ve Geliştirme Yolu</h3>
+<p>Bu rapor kapsamında IoT donanımının prototip aşaması tamamlanmış; RFID okuyuculu istasyon birimi fiziksel olarak üretilmiş ve temel okuma testleri gerçekleştirilmiştir. Mobil uygulama veri modeli ve kullanıcı arayüzü, IoT durumunu gösterecek şekilde hazırlanmıştır.</p>
+<p>Sonraki geliştirme adımları aşağıdaki şekilde planlanmaktadır:</p>
+<ul>
+  <li>Donanım optimizasyonu ve saha dayanıklılık testleri</li>
+  <li>Supabase Edge Function telemetri uç noktasının üretim ortamına alınması</li>
+  <li>Yönetici paneli üzerinden cihaz kayıt ve izleme işlevlerinin eklenmesi</li>
+  <li>Saha pilotu ve üretim ortamına geçiş (roll-out)</li>
+</ul>
+</div>
+
+<!-- BÖLÜM 5 -->
+<div class="pb">
+<h2>5. MOBİL UYGULAMA TASARIMI VE KAYNAK KOD ANALİZİ</h2>
+<h3>5.1. Flutter Mimarisi ve Tema</h3>
+<p>Uygulama bileşenleri ekran (screens), servis (services) ve model (models) olarak ayrılmıştır. Görsel tutarlılık <code>app_theme.dart</code> ile renk paleti ve tipografi düzeyinde yönetilir. Bu ayrım, bitirme sonrası özellik eklemeyi kolaylaştırır. Uygulama Material 3 tema sistemi üzerine inşa edilmiş olup <code>ColorScheme.fromSeed</code> ve <code>GoogleFonts.inter</code> kombinasyonu ile tutarlı bir görsel kimlik sağlanmıştır. Servis sınıfları singleton (<code>factory() =&gt; _instance</code>) deseniyle tek örnek üzerinden paylaşılır; böylece kiralama oturumu ve bakiye önbelleği tutarlı kalır.</p>
+
+<h3>5.2. Proje Dizin Yapısı (Directory Tree)</h3>
+<p>Aşağıdaki yapı, projenin <code>lib/</code> dizini altındaki modüler organizasyonu göstermektedir.</p>
+
+<h3>5.3. Modül Bazlı Ekran ve Servis İncelemesi</h3>
+<p>Aşağıdaki tablo uygulamanın temel modüllerini, önemli dosyaları ve işlevsel notları özetlemektedir:</p>
+<p><strong>Tablo 9. Modül — dosya eşlemesi</strong></p>
+<table>
+<tr><th>Modül</th><th>Önemli Dosyalar</th><th>Not</th></tr>
+<tr><td>Oturum</td><td>auth_service.dart, login_screen.dart</td><td>SharedPreferences ile kalıcılık</td></tr>
+<tr><td>İstasyon</td><td>station_service.dart, station_detail_screen.dart</td><td>RPC + istisnai tablo yolu; IoT rozeti</td></tr>
+<tr><td>Kiralama</td><td>rental_service.dart, qr_scan_screen.dart</td><td>RPC kiralama başlat/bırak</td></tr>
+<tr><td>Harita</td><td>map_screen.dart</td><td>OSM, konum izni</td></tr>
+<tr><td>Cüzdan</td><td>wallet_screen.dart, balance_service.dart</td><td>Bakiye işlemleri</td></tr>
+<tr><td>Deep Link</td><td>main.dart</td><td>AppLinks + PKCE</td></tr>
+</table>
+
+<h3>5.4. Sayfa Envanteri ve Kod Analizi (lib)</h3>
+<p>Bu alt bölüm, lib kökü altındaki 29 adet Dart dosyası esas alınarak hazırlanmıştır. Uygulama katmanlı yapı izler: config (Supabase başlatma), theme (Material 3 tema), models (veri sözlüğü), services (iş mantığı ve RPC), screens (arayüz). Servis sınıfları çoğunlukla singleton ile tek örnek üzerinden paylaşılır.</p>
+
+<h4>5.4.1. Uygulama Girişi ve Yönlendirme</h4>
+<p><code>main()</code> asenkron biçimde WidgetsFlutterBinding, Türkçe tarih yerelleştirmesi, <code>SupabaseConfig.initialize()</code> (PKCE: AuthFlowType.pkce), <code>AuthService().restoreSession()</code> ve AppLinks ile şifre sıfırlama deep link çözümlemesini yürütür. BinelimApp bileşeni; bayraklara göre home olarak SplashScreen, ResetPasswordScreen veya RecoveryLinkErrorScreen atar; aksi halde başlangıç her zaman SplashScreen'dir.</p>
+
+<h4>5.4.2. Alt Menü: Alt Gezinme ve QR</h4>
+<p>HomeScreen StatefulWidget olup IndexedStack ile beş sekme gövdesini aynı anda yaşatır (indeksler: 0 Harita, 1 İstasyon listesi, 2 — orta düğme için ayrılmış, 3 Cüzdan, 4 Profil). Orta FAB benzeri düğme (<code>_buildCenterButton</code>) gerçek sekme değiştirmez; <code>_openQrScanner</code> ile önce <code>RentalService().activeRental</code> kontrol edilir — aktif kiralama varsa ActiveRentalScreen'e, yoksa QrScanScreen'e Navigator.push uygulanır.</p>
+
+<h4>5.4.3. Ekran (Sayfa) — Dosya Envanteri</h4>
+<p><strong>Tablo 11. screens/ altındaki sayfalar ve ana sorumlulukları</strong></p>
+<table>
+<tr><th>Sayfa / Akış</th><th>Dosya</th><th>Özet</th></tr>
+<tr><td>Açılış</td><td>splash_screen.dart</td><td>Lottie animasyon; 2 sn sonra AuthService.isLoggedIn</td></tr>
+<tr><td>Giriş</td><td>auth/login_screen.dart</td><td>Supabase oturumu; başarılı girişte ana kabuk ile HomeScreen</td></tr>
+<tr><td>Kayıt</td><td>auth/register_screen.dart</td><td>Yeni kullanıcı; Auth + public.users senkronu.</td></tr>
+<tr><td>Şifre Sıfırlama</td><td>auth/reset_password_screen.dart</td><td>Deep link sonrası yeni şifre.</td></tr>
+<tr><td>Ana Kabuk</td><td>home/home_screen.dart</td><td>Alt menü, IndexedStack, QR orta düğme mantığı.</td></tr>
+<tr><td>Harita</td><td>map/map_screen.dart</td><td>flutter_map, OSM karoları, istasyon işaretleri, konum.</td></tr>
+<tr><td>İstasyon Listesi</td><td>stations/station_list_screen.dart</td><td>RPC ile istasyonlar; detaya navigasyon.</td></tr>
+<tr><td>İstasyon Detay</td><td>stations/station_detail_screen.dart</td><td>Müsait bisiklet listesi, IoT kartı, kiralama başlatma.</td></tr>
+<tr><td>QR Tarama</td><td>rental/qr_scan_screen.dart</td><td>mobile_scanner; find_bike_by_qr; kiralama onayı.</td></tr>
+<tr><td>Aktif Kiralama</td><td>rental/active_rental_screen.dart</td><td>Süre/ücret; iade ve akış yönetimi.</td></tr>
+<tr><td>Kiralama Geçmişi</td><td>rental/rental_history_screen.dart</td><td>Geçmiş kayıtlar listesi.</td></tr>
+<tr><td>Cüzdan</td><td>wallet/wallet_screen.dart</td><td>Bakiye, işlem özeti; BalanceService.</td></tr>
+<tr><td>Bakiye Yükleme</td><td>wallet/topup_screen.dart</td><td>execute_topup RPC; min/max AppConfigService.</td></tr>
+<tr><td>Profil</td><td>profile/profile_screen.dart</td><td>Kullanıcı bilgisi; sekme içi senkron.</td></tr>
+<tr><td>Profil Düzenleme</td><td>profile/edit_profile_screen.dart</td><td>Ad, telefon güncelleme.</td></tr>
+</table>
+
+<h4>5.4.3.1. Uygulama Ekran Görüntüleri</h4>
+<p>Aşağıda uygulamanın gerçek cihaz üzerinde çalışan ekran görüntüleri sunulmaktadır. Görüntüler Binelim uygulamasının Android sürümünden alınmıştır.</p>
+<p class="fig">Şekil 5.1. Açılış Ekranı (Splash Screen)</p>
+<p class="fig">Şekil 5.2. Giriş Ekranı &nbsp;&nbsp;&nbsp;&nbsp; Şekil 5.3. Kayıt Ekranı</p>
+<p class="fig">Şekil 5.4. Harita Ekranı</p>
+<p class="fig">Şekil 5.5. İstasyon Listesi Ekranı &nbsp;&nbsp;&nbsp;&nbsp; Şekil 5.6. İstasyon Detay Ekranı (IoT Durumu)</p>
+<p class="fig">Şekil 5.7. QR Kod Tarama Ekranı &nbsp;&nbsp;&nbsp;&nbsp; Şekil 5.8. Aktif Kiralama Ekranı</p>
+<p class="fig">Şekil 5.9. Cüzdan Ekranı &nbsp;&nbsp;&nbsp;&nbsp; Şekil 5.10. Kiralama Geçmişi Ekranı</p>
+<p class="fig">Şekil 5.11. Profil Ekranı</p>
+
+<h4>5.4.4. Modeller ve Servisler</h4>
+<p><strong>Modeller:</strong> StationModel (IoT alanları ve emptySlots türevi), BikeModel (isRentable / isAvailable ayrımı), RentalModel, UserModel, TransactionModel, MaintenanceLogModel — JSON/RPC cevapları ile doğrudan eşleştirilecek alanlar içerir.</p>
+<p><strong>Servisler:</strong> AuthService (oturum + SharedPreferences), StationService (istasyon ve bisiklet RPC'leri, istasyon tablosu yedek sorgusu), RentalService (aktif kiralama önbelleği), BalanceService (get_user_balance, execute_topup, kısa süreli bakiye önbelleği), AppConfigService (sunucudan min/max yükleme limitleri). İş kuralları ağırlıklı olarak PostgreSQL RPC üzerinden yürütülür; istemci sunucu hatalarını kullanıcıya SnackBar ile iletir.</p>
+
+<h4>5.4.5. Tema ve Yapılandırma</h4>
+<p><code>app_theme.dart</code> — ColorScheme.fromSeed ile Material 3, GoogleFonts.inter, ortak renk sabitleri (primaryGreen, accentAmber, hata/metin renkleri). <code>supabase_config.dart</code> — proje URL'si, anon anahtar, pricePerMinute, yükleme ve minimum kiralama bakiyesi sabitleri; üretim ortamında anahtarların kod dışına alınması önerilir.</p>
+
+<h4>5.4.6. Özet Değerlendirme</h4>
+<p>Kod tabanı, bitirme ölçeğinde okunabilir bir modül ayrımı sunar; ekranlar Navigator ile itmeli yollar, ana gövde ise IndexedStack ile durum koruyan sekmeler kullanır. Kritik işlemler RPC'ye delege edildiği için istemci inceliği veri sunumunda ve kullanıcı geri bildirimindedir; genişletme noktaları admin paneli, IoT gateway ve birim testleri için uygundur.</p>
+
+<h3>5.5. Derin Bağlantı ve Kimlik Doğrulama Akışı</h3>
+<p><code>main.dart</code> içinde uygulama başlarken AppLinks ile ilk bağlantı okunur. PKCE ile gelen <code>code</code> parametresi <code>exchangeCodeForSession</code> ile oturuma dönüştürülür; kurtarma tipi "recovery" ise şifre sıfırlama ekranı açılır. Eski implicit akış için fragment ayrıştırması da desteklenerek geriye dönük uyumluluk korunmuştur.</p>
+</div>
+
+<!-- BÖLÜM 6 -->
+<div class="pb">
+<h2>6. TEST, DEĞERLENDİRME, SONUÇ VE ÖNERİLER</h2>
+<h3>6.1. Test Stratejisi</h3>
+<p>Önerilen test seviyeleri: (1) birim testleri (model parse, yardımcı fonksiyonlar), (2) entegrasyon testleri (mock Supabase veya staging projesi), (3) kullanılabilirlik incelemesi (görev tamamlama süresi), (4) saha pilotu (IoT hazır olduğunda ağ kesintisi ve gecikme ölçümü).</p>
+
+<h3>6.2. Sonuç</h3>
+<p>Binelim; paylaşımlı bisiklet kullanımının mobil kanalını, Supabase destekli güvenli backend ile birleştiren uygulanabilir bir bitirme ürünüdür. İstasyon tarafında IoT kavramı veri modeli ve arayüz düzeyinde somutlaştırılmış; donanım entegrasyonu için açık bir mimari çerçeve sunulmuştur.</p>
+
+<h3>6.3. Gelecek Çalışmalar</h3>
+<ul>
+  <li>Admin panel: istasyon/filo/IoT cihaz kayıt ve alarm yönetimi</li>
+  <li>Üretim IoT gateway ve OTA firmware güncelleme</li>
+  <li>Gelişmiş doluluk tahmini (basit ML veya kural tabanlı)</li>
+  <li>Ödeme kurumu entegrasyonu ve faturalama</li>
+</ul>
+</div>
+
+<!-- KAYNAKLAR -->
+<div class="pb">
+<h2>KAYNAKLAR</h2>
+<ol>
+  <li>Flutter Documentation. <a href="https://docs.flutter.dev/">https://docs.flutter.dev/</a></li>
+  <li>Supabase Documentation. <a href="https://supabase.com/docs">https://supabase.com/docs</a></li>
+  <li>PostgreSQL Documentation. <a href="https://www.postgresql.org/docs/">https://www.postgresql.org/docs/</a></li>
+  <li>OpenStreetMap. <a href="https://www.openstreetmap.org/">https://www.openstreetmap.org/</a></li>
+  <li>MQTT Specification. OASIS MQTT Version 5.0. <a href="https://mqtt.org/">https://mqtt.org/</a></li>
+</ol>
+</div>
+
+<!-- EKLER -->
+<div class="pb">
+<h2>EKLER</h2>
+<p>Bölüm 3.3'te her tablo için Supabase Table Editor ekran görüntüleri ve alan açıklamaları ayrıntılı biçimde sunulmuştur. Entity diyagramı Şekil 1'de yer almaktadır.</p>
+
+<h3>Ek-A. Örnek RPC İmzaları</h3>
+<pre>
+-- get_stations_with_bikes()
+CREATE OR REPLACE FUNCTION get_stations_with_bikes()
+RETURNS TABLE (station_id uuid, station_name text, available_bikes int4, ...)
+LANGUAGE plpgsql SECURITY DEFINER AS $$ ... $$;
+
+-- start_rental(p_user_id, p_bike_id, p_station_start_id)
+CREATE OR REPLACE FUNCTION start_rental(...)
+RETURNS json LANGUAGE plpgsql SECURITY DEFINER AS $$ ... $$;
+
+-- end_rental(p_rental_id, p_station_end_id)
+CREATE OR REPLACE FUNCTION end_rental(...)
+RETURNS json LANGUAGE plpgsql SECURITY DEFINER AS $$ ... $$;
+</pre>
+
+<h3>Ek-B. IoT Donanım Planlaması</h3>
+<p>Saha entegrasyonu tamamlandığında istasyon kontrol ünitesi, dock sensörleri, kablosuz modem ve güç sistemi bileşenlerini içeren detaylı devre şeması ve malzeme listesi (BOM) bu eke eklenecektir.</p>
+</div>
+
+<!-- EK-C: YÖNETİCİ PANELİ -->
+<div class="pb">
+<h2>Ek-C: Yönetici Paneli (Admin Paneli)</h2>
+<p style="background:#f0f7f0;border-left:4px solid #2E7D32;padding:8pt 12pt;margin-bottom:12pt"><strong>Bu ek hakkında:</strong> Ana bitirme raporunda "Planlanan / İleri Aşama" olarak tanımlanan yönetici paneli (FR-11), bu çalışmanın devamında Next.js 15 ile geliştirilmiş ve çalışır hale getirilmiştir. Bu ek bölüm; panelin mimari kararlarını, sayfalarını, ekran akışlarını ve teknik detaylarını belgelemektedir.</p>
+
+<h3>İçindekiler</h3>
+<ul>
+  <li>C.1 — Genel Bakış ve Motivasyon</li>
+  <li>C.2 — Teknoloji Seçimi ve Mimari</li>
+  <li>C.3 — Proje Yapısı ve Dosya Organizasyonu</li>
+  <li>C.4 — Kimlik Doğrulama ve Yetkilendirme</li>
+  <li>C.5 — Sayfa Kataloğu (Sayfa Sayfa Analiz)</li>
+  <li>C.6 — API Rotaları</li>
+  <li>C.7 — Veritabanı Erişimi ve Güvenlik</li>
+  <li>C.8 — Kullanıcı Arayüzü Tasarım Kararları</li>
+  <li>C.9 — Çalıştırma ve Dağıtım Rehberi</li>
+  <li>C.10 — Değerlendirme ve İlerideki Çalışmalar</li>
+</ul>
+
+<h3>C.1. Genel Bakış ve Motivasyon</h3>
+<p>Ana bitirme raporunun "Kapsam" bölümünde (§1.3) belirtildiği üzere yönetici paneli, istasyon ve filo yönetimi, arıza müdahalesi ve operasyonel denetimi karşılayan bileşen olarak <em>planlanan</em> kapsam içinde tanımlanmıştır (FR-11). Söz konusu bileşen; mobil uygulamanın teslim tarihinden sonra gerçekleştirilen ek geliştirme çalışmasıyla tamamlanmış ve işlevsel bir ürün olarak sisteme entegre edilmiştir.</p>
+
+<table>
+<tr><th>Kod</th><th>Gereksinim</th><th>Durum</th></tr>
+<tr><td>ADM-01</td><td>İstasyon ekleme, silme ve müsait bisiklet sayısı senkronizasyonu</td><td>Tamamlandı ✓</td></tr>
+<tr><td>ADM-02</td><td>Bisiklet ekleme, silme ve istasyona atama</td><td>Tamamlandı ✓</td></tr>
+<tr><td>ADM-03</td><td>Kullanıcı listesi; ad, bakiye ve admin bayrağı düzenleme</td><td>Tamamlandı ✓</td></tr>
+<tr><td>ADM-04</td><td>Kiralama geçmişini durum filtresiyle görüntüleme</td><td>Tamamlandı ✓</td></tr>
+<tr><td>ADM-05</td><td>Uygulama fiyat ve bakiye limitlerini güncelleme</td><td>Tamamlandı ✓</td></tr>
+<tr><td>ADM-06</td><td>Günlük / haftalık / toplam sürüş gelirini anlık görüntüleme</td><td>Tamamlandı ✓</td></tr>
+<tr><td>ADM-07</td><td>IoT cihaz kimliği ve durum bilgisi yönetimi</td><td>Tamamlandı ✓</td></tr>
+</table>
+</div>
+
+<div class="pb">
+<h3>C.2. Teknoloji Seçimi ve Mimari</h3>
+<p>Yönetici paneli için <strong>Next.js 15 (App Router)</strong> tercih edilmiştir. Server Components sayesinde hassas <code>service_role</code> anahtarı asla tarayıcıya gönderilmez. API Route Handlers ile CRUD işlemleri için ayrı backend servisine gerek kalmaz. Tailwind CSS ile Flutter'ın AppTheme renk paleti birebir uygulanmıştır.</p>
+
+<p><strong>Kullanılan Teknolojiler:</strong></p>
+<table>
+<tr><th>Teknoloji</th><th>Versiyon</th><th>Kullanım Amacı</th></tr>
+<tr><td>Next.js</td><td>15.x (App Router)</td><td>Web çerçevesi, Server Components, Route Handlers</td></tr>
+<tr><td>TypeScript</td><td>5.x</td><td>Statik tip denetimi</td></tr>
+<tr><td>Tailwind CSS</td><td>3.x</td><td>Flutter temasıyla uyumlu renk paleti</td></tr>
+<tr><td>@supabase/ssr</td><td>0.6.x</td><td>Çerez tabanlı oturum yönetimi (SSR uyumlu)</td></tr>
+<tr><td>@supabase/supabase-js</td><td>2.x</td><td>Service role ile doğrudan veritabanı erişimi</td></tr>
+<tr><td>lottie-web</td><td>son sürüm</td><td>Flutter splash animasyonunun web'de gösterimi</td></tr>
+</table>
+
+<h3>C.3. Proje Yapısı ve Dosya Organizasyonu</h3>
+<pre>
+binelim/admin_paneli/
+├── app/
+│   ├── layout.tsx              # Kök layout (Inter font, globals.css)
+│   ├── page.tsx                # / → /dashboard veya /login
+│   ├── globals.css             # Flutter AppTheme CSS değişkenleri
+│   ├── login/page.tsx          # Giriş sayfası
+│   ├── (admin)/
+│   │   ├── layout.tsx          # Sidebar + assertAdminSession()
+│   │   ├── dashboard/page.tsx  # Özet istatistikler ve gelir kartları
+│   │   ├── stations/page.tsx   # İstasyon yönetimi
+│   │   ├── bikes/page.tsx      # Bisiklet yönetimi
+│   │   ├── users/page.tsx      # Kullanıcı yönetimi
+│   │   ├── rentals/page.tsx    # Kiralama geçmişi
+│   │   └── settings/page.tsx   # Uygulama ayarları
+│   └── api/admin/
+│       ├── stations/route.ts   # GET, POST
+│       ├── bikes/route.ts      # GET, POST
+│       ├── users/route.ts      # GET, PATCH
+│       ├── rentals/route.ts    # GET
+│       ├── settings/route.ts   # GET, PATCH
+│       └── sync-stations/route.ts
+├── components/                  # React bileşenleri
+├── lib/supabase/               # client.ts, server.ts, admin.ts
+├── middleware.ts                # Çerez oturum yenileme
+└── public/logo.png, splashbike.json
+</pre>
+</div>
+
+<div class="pb">
+<h3>C.4. Kimlik Doğrulama ve Yetkilendirme</h3>
+<p>Panel iki katmanlı doğrulama üzerine inşa edilmiştir:</p>
+<ol>
+  <li><strong>Supabase Auth (JWT):</strong> E-posta/şifre ile <code>signInWithPassword</code>. Oturum HTTP çerezleriyle yönetilir.</li>
+  <li><strong>is_admin Bayrağı:</strong> <code>public.users.is_admin = true</code> olmadan panel erişimi reddedilir.</li>
+</ol>
+<pre>
+Kullanıcı giriş yapar
+      │
+      ▼
+Supabase Auth → JWT çerezine yazılır
+      │
+      ▼
+Sayfa isteği → middleware.ts oturumu yeniler
+      │
+      ▼
+(admin) layout → assertAdminSession()
+      ├── Kullanıcı yok → /login
+      └── service_role ile public.users sorgusu
+              ├── is_admin = false → /login?error=unauthorized
+              └── is_admin = true  → sayfa render edilir
+</pre>
+<p><strong>Güvenlik Notu:</strong> <code>SUPABASE_SERVICE_ROLE_KEY</code> yalnızca <code>.env.local</code> dosyasında tutulmalı; <code>.gitignore</code> ile sürüm kontrolünden dışarıda bırakılmalıdır.</p>
+
+<h3>C.5. Sayfa Kataloğu</h3>
+<h4>C.5.1 Giriş Sayfası — /login</h4>
+<p>Sol panel: Koyu yeşil degrade (<code>#1B5E20 → #2E7D32</code>), Flutter splash animasyonu (lottie-web, 0.6x hız, 1 sn döngü arası bekleme), "Binelim" ve "Daha yeşil bir dünya için!" yazıları. Sağ panel: Logo, e-posta/şifre alanları, "Beni hatırla" seçeneği.</p>
+
+<h4>C.5.2 Özet (Dashboard) — /dashboard</h4>
+<p>Tüm veriler sunucu tarafında <code>Promise.all</code> ile eş zamanlı sorgulanır.</p>
+<table>
+<tr><th>Kart</th><th>Sorgu</th><th>Renk</th></tr>
+<tr><td>İstasyon</td><td>stations COUNT</td><td>Yeşil</td></tr>
+<tr><td>Bisiklet</td><td>bikes COUNT</td><td>Yeşil</td></tr>
+<tr><td>Kullanıcı</td><td>users COUNT</td><td>Amber</td></tr>
+<tr><td>Aktif Kiralama</td><td>rentals WHERE status='active' COUNT</td><td>Mavi</td></tr>
+<tr><td>Tamamlanan Sürüş</td><td>rentals WHERE status='completed' COUNT</td><td>Mor</td></tr>
+<tr><td>Günlük Gelir</td><td>transactions type='payment' bugün</td><td>Yeşil</td></tr>
+<tr><td>Haftalık Gelir</td><td>transactions type='payment' bu hafta</td><td>Yeşil</td></tr>
+<tr><td>Toplam Gelir</td><td>transactions type='payment' tümü</td><td>Yeşil</td></tr>
+</table>
+
+<h4>C.5.3 İstasyonlar — /stations</h4>
+<p>İstasyon listesi, yeni istasyon formu (toggle), <code>sync_stations_available_bikes</code> RPC düğmesi ve silme işlevi. IoT durum rozeti: online=yeşil, offline=gri.</p>
+
+<h4>C.5.4 Bisikletler — /bikes</h4>
+<p>QR koduna göre sıralı liste. Yeni bisiklet formu "İstasyona yerleştir" seçeneğiyle iki modda çalışır: istasyonlu (QR + istasyon + slot) veya depo (yalnızca QR).</p>
+<table>
+<tr><th>Durum</th><th>Koşul</th><th>Renk</th></tr>
+<tr><td>müsait</td><td>is_active=true, is_reserved=false</td><td>Yeşil</td></tr>
+<tr><td>kirada</td><td>is_active=true, is_reserved=true</td><td>Amber</td></tr>
+<tr><td>pasif</td><td>is_active=false</td><td>Gri</td></tr>
+</table>
+
+<h4>C.5.5 Kullanıcılar — /users</h4>
+<p>Satır içi düzenleme: ad-soyad, telefon, bakiye, admin bayrağı. Giriş yapan admin kendi bayrağını kaldıramaz.</p>
+
+<h4>C.5.6 Kiralamalar — /rentals</h4>
+<p>En fazla 80 kayıt, başlangıç zamanına göre azalan sıra. Filtreler: Tümü / Aktif / Tamamlanan / İptal.</p>
+
+<h4>C.5.7 Uygulama Ayarları — /settings</h4>
+<table>
+<tr><th>Alan</th><th>Açıklama</th><th>Flutter Karşılığı</th></tr>
+<tr><td>price_per_minute</td><td>Dakika başı ücret (TL)</td><td>AppConfigService.pricePerMinute</td></tr>
+<tr><td>min_topup</td><td>Min. yükleme (TL)</td><td>AppConfigService.minTopUp</td></tr>
+<tr><td>max_topup</td><td>Maks. yükleme (TL)</td><td>AppConfigService.maxTopUp</td></tr>
+<tr><td>min_rental_balance</td><td>Min. kiralama bakiyesi (TL)</td><td>AppConfigService.minRentalBalance</td></tr>
+</table>
+</div>
+
+<div class="pb">
+<h3>C.6. API Rotaları</h3>
+<table>
+<tr><th>Rota</th><th>Method</th><th>İşlev</th></tr>
+<tr><td>/api/admin/stations</td><td>GET / POST</td><td>Listele / Oluştur</td></tr>
+<tr><td>/api/admin/stations/[id]</td><td>PATCH / DELETE</td><td>Güncelle / Sil</td></tr>
+<tr><td>/api/admin/bikes</td><td>GET / POST</td><td>Listele / Oluştur</td></tr>
+<tr><td>/api/admin/bikes/[id]</td><td>PATCH / DELETE</td><td>Güncelle / Sil + senkronizasyon</td></tr>
+<tr><td>/api/admin/users</td><td>GET / PATCH</td><td>Listele / Güncelle</td></tr>
+<tr><td>/api/admin/rentals</td><td>GET</td><td>Listele (status filtresi)</td></tr>
+<tr><td>/api/admin/settings</td><td>GET / PATCH</td><td>Getir / Güncelle</td></tr>
+<tr><td>/api/admin/sync-stations</td><td>POST</td><td>sync_stations_available_bikes RPC</td></tr>
+</table>
+
+<h3>C.7. Veritabanı Erişimi ve Güvenlik</h3>
+<table>
+<tr><th>İstemci</th><th>Anahtar</th><th>RLS</th></tr>
+<tr><td>createServerSupabaseClient()</td><td>anon key</td><td>Aktif</td></tr>
+<tr><td>getServiceRoleClient()</td><td>service_role</td><td>Atlanır</td></tr>
+</table>
+<p>Gerekli PostgreSQL izinleri (bir kez SQL Editor'da çalıştırılır):</p>
+<pre>
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+</pre>
+
+<h3>C.8. Kullanıcı Arayüzü Tasarım Kararları</h3>
+<p><strong>Flutter AppTheme → CSS Değişkenleri eşlemesi:</strong></p>
+<table>
+<tr><th>Flutter Sabiti</th><th>Hex</th><th>CSS Değişkeni</th></tr>
+<tr><td>primaryGreen</td><td>#2E7D32</td><td>--primary</td></tr>
+<tr><td>primaryGreenDark</td><td>#1B5E20</td><td>--primary-dark</td></tr>
+<tr><td>accentAmber</td><td>#FFA726</td><td>--accent</td></tr>
+<tr><td>backgroundGrey</td><td>#F1F5F1</td><td>--background</td></tr>
+<tr><td>textPrimary</td><td>#1A1A2E</td><td>--foreground</td></tr>
+<tr><td>textSecondary</td><td>#6B7280</td><td>--text-secondary</td></tr>
+</table>
+
+<h3>C.9. Çalıştırma ve Dağıtım Rehberi</h3>
+<pre>
+cd binelim/admin_paneli
+npm install
+# .env.example → .env.local doldurun:
+#   NEXT_PUBLIC_SUPABASE_URL=...
+#   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+#   SUPABASE_SERVICE_ROLE_KEY=...
+npm run dev   # http://localhost:3000
+</pre>
+<p><strong>Admin kullanıcı oluşturma:</strong> Sunucu çalışırken <code>http://localhost:3000/api/setup</code> adresine gidin. Başarılı yanıt aldıktan sonra <code>admin@binelim.com / Admin123!</code> ile giriş yapın. Güvenlik için setup dosyasını silin.</p>
+
+<h3>C.10. Değerlendirme ve İlerideki Çalışmalar</h3>
+<table>
+<tr><th>Özellik</th><th>Öncelik</th></tr>
+<tr><td>İstasyon harita görünümü (OSM embed)</td><td>Yüksek</td></tr>
+<tr><td>IoT cihaz kayıt ve heartbeat izleme</td><td>Yüksek</td></tr>
+<tr><td>Aktif kiralama müdahalesi (cancel_rental RPC)</td><td>Orta</td></tr>
+<tr><td>Bakım kaydı yönetimi (maintenance_logs)</td><td>Orta</td></tr>
+<tr><td>Gelir grafikleri (günlük/haftalık trend)</td><td>Orta</td></tr>
+<tr><td>Rol tabanlı erişim (operatör / süper-admin)</td><td>Düşük</td></tr>
+</table>
+<p>Yönetici paneli; paylaşımlı bisiklet sisteminin operasyonel tarafını kapatmakta, Flutter mobil uygulamasını tamamlayan ikinci bir yazılım ürünü olarak sisteme dahil edilmektedir. Next.js'in Server Components mimarisi, hassas anahtarların sunucu tarafında kalmasını zorunlu kıldığından güvenlik açısından uygun bir tercih oluşturmuştur.</p>
+</div>
+
+<!-- EK-D -->
+<div class="pb">
+<h2>Ek-D: IoT Donanım Süreci — Güncelleme Notu</h2>
+<p>Bu bölüm, IoT donanım geliştirme sürecinde karşılaşılan beklenmedik bir durumu ve alınan önlemleri belgelemektedir.</p>
+
+<h3>D.1. Breadboard ve Kilit Parçası Kırılması</h3>
+<p>Bu haftaki IoT entegrasyon çalışmaları sırasında, breadboard üzerinde devre bağlantıları kurulurken breadboard gövdesi ve adım motorunun (step motor) istasyona sabitlendiği 3D baskı parçası mekanik zorlanma sonucunda hasar görmüştür. Her iki bileşen de artık kullanılamaz durumdadır.</p>
+<p class="fig">Şekil D.1. Hasar Gören Breadboard — IoT Çalışmaları Sırasında</p>
+
+<h3>D.2. Alınan Önlemler ve Devam Planı</h3>
+<p>Hasarlı bileşenlerin yenilenmesi için aşağıdaki adımlar planlanmıştır:</p>
+<ol>
+  <li><strong>Yeni Breadboard Temini:</strong> Devre kurulumunu desteklemek üzere yeni bir breadboard temin edilecektir.</li>
+  <li><strong>3D Baskı Parçasının Yeniden Üretilmesi:</strong> Hasar gören step motor tutucu (Bölüm 4.2.2'de tanımlanan parça), aynı CAD tasarımı kullanılarak 3D yazıcıda yeniden basılacaktır. Tasarım dosyası mevcut olduğundan bu süreç kısa sürede tamamlanabilecektir.</li>
+  <li><strong>IoT Geliştirme Süreci:</strong> Yeni parçalar hazır olduktan sonra ESP32 + RFID-RC522 + step motor entegrasyon testleri kaldığı yerden devam edecektir. Bu gelişme, IoT donanım entegrasyonunun planlanan zaman çizelgesinde ufak bir gecikmeye yol açmış olmakla birlikte genel proje kapsamını ve hedeflerini etkilememektedir.</li>
+</ol>
+<p><strong>Not:</strong> Bu tür mekanik aksaklıklar prototip geliştirme süreçlerinde beklenen durumlar arasındadır. 3D baskı tabanlı özel kilit mekanizması tasarımının yeniden üretilebilir olması, bu tür durumlarla hızlı ve düşük maliyetli biçimde başa çıkılabilmesini sağlamaktadır.</p>
+
+<hr/>
+<p style="text-align:center;font-size:10pt;color:#666;margin-top:20pt">
+  Binelim — Bitirme Çalışması Raporu &nbsp;|&nbsp; Mehmet Çayır &nbsp;|&nbsp; Nisan 2026, Muş
+</p>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

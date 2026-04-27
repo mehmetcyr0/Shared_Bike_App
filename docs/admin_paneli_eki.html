@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="tr" xml:lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Binelim – Yönetici Paneli Eki</title>
+<style>
+  @charset "UTF-8";
+  /* Inter — latin + latin-ext (Türkçe: ğ ş ı ö ü ç İ Ğ Ş Ö Ü Ç) */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&subset=latin,latin-ext&display=swap');
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body{
+    font-family:'Inter','Segoe UI','Calibri','Arial Unicode MS',Arial,sans-serif;
+    font-size:11.5pt;
+    color:#1a1a2e;
+    background:#fff;
+    line-height:1.7;
+    /* Türkçe dil ayarları */
+    -webkit-hyphens:auto;
+    hyphens:auto;
+    lang:tr;
+    /* OpenType özellikleri — Türkçe i/ı ayrımı için */
+    font-feature-settings:"kern" 1,"liga" 1,"calt" 1;
+    text-rendering:optimizeLegibility;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:210mm;margin:0 auto;padding:25mm 20mm 20mm 25mm}
+  h1{font-size:16pt;font-weight:700;text-align:center;margin-bottom:6pt;color:#1a1a2e}
+  h2{font-size:13pt;font-weight:700;margin:22pt 0 8pt;color:#1B5E20;border-bottom:2px solid #2E7D32;padding-bottom:4pt}
+  h3{font-size:11.5pt;font-weight:600;margin:14pt 0 6pt;color:#1a1a2e}
+  h4{font-size:11pt;font-weight:600;margin:10pt 0 4pt;color:#2E7D32}
+  p{margin-bottom:8pt;text-align:justify}
+  ul,ol{margin:6pt 0 10pt 20pt}
+  li{margin-bottom:4pt}
+  code{font-family:'Consolas','Courier New','DejaVu Sans Mono',monospace;font-size:9.5pt;background:#f1f5f1;padding:1pt 4pt;border-radius:3pt;color:#1B5E20}
+  pre{background:#f1f5f1;border:1px solid #e0e5e0;border-radius:6pt;padding:10pt 14pt;font-size:9pt;overflow-x:auto;margin:8pt 0 12pt;font-family:'Consolas','Courier New','DejaVu Sans Mono',monospace;white-space:pre-wrap;word-break:break-all}
+  table{width:100%;border-collapse:collapse;margin:8pt 0 14pt;font-size:10.5pt}
+  th{background:#2E7D32;color:#fff;padding:6pt 8pt;text-align:left;font-weight:600}
+  td{padding:5pt 8pt;border-bottom:1px solid #e0e5e0;vertical-align:top}
+  tr:nth-child(even) td{background:#f8faf8}
+  .subtitle{font-size:12pt;text-align:center;color:#6b7280;margin-bottom:4pt}
+  .uni{font-size:12pt;font-weight:600;text-align:center;margin-bottom:2pt;color:#1a1a2e}
+  .cover-block{text-align:center;padding:30pt 0 20pt}
+  .badge{display:inline-block;padding:2pt 8pt;border-radius:10pt;font-size:9pt;font-weight:600}
+  .badge-done{background:#e8f5e9;color:#2E7D32}
+  .badge-new{background:#fff3e0;color:#e65100}
+  .section-label{font-size:9pt;color:#6b7280;font-weight:500;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:2pt}
+  .page-break{page-break-before:always;padding-top:20mm}
+  .page-num{text-align:center;color:#9ca3af;font-size:9pt;margin-top:20pt}
+  .fig-caption{text-align:center;font-size:10pt;color:#6b7280;margin:-6pt 0 12pt;font-style:italic}
+  .arch-box{border:1.5px solid #e0e5e0;border-radius:8pt;padding:12pt 16pt;margin:8pt 0 14pt;background:#f8faf8}
+  .arch-box h4{color:#2E7D32;margin-top:0}
+  .note{border-left:3px solid #FFA726;padding:6pt 12pt;background:#fff8e1;border-radius:0 6pt 6pt 0;margin:8pt 0 12pt;font-size:10.5pt}
+  .divider{border:none;border-top:1px solid #e0e5e0;margin:16pt 0}
+  .screen-row{display:flex;gap:16pt;margin:8pt 0 14pt;flex-wrap:wrap}
+  .screen-box{flex:1;min-width:200pt;border:1px solid #e0e5e0;border-radius:8pt;padding:12pt;background:#fff}
+  .screen-box h4{color:#2E7D32;margin-top:0;font-size:10.5pt}
+  .screen-box ul{font-size:10pt;margin-top:4pt}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- KAPAK -->
+<div class="cover-block">
+  <p class="uni">MUŞ ALPARSLAN ÜNİVERSİTESİ UYGULAMALI BİLİMLER FAKÜLTESİ</p>
+  <p class="subtitle">BİLİŞİM SİSTEMLERİ VE TEKNOLOJİLERİ BÖLÜMÜ</p>
+  <br/>
+  <h1>IoT DESTEKLİ PAYLAŞIMLI BİSİKLET SİSTEMİ: BİNELİM</h1>
+  <p class="subtitle" style="font-size:13pt;margin-top:8pt">YÖNETİCİ PANELİ — EK BÖLÜM</p>
+  <p class="subtitle" style="margin-top:6pt">Bitirme Çalışması Raporu — Ek Doküman</p>
+  <br/>
+  <p style="text-align:center;font-size:11pt"><strong>Mehmet Çayır</strong></p>
+  <p style="text-align:center;font-size:10.5pt;color:#6b7280">Nisan 2026, Muş</p>
+</div>
+
+<hr class="divider"/>
+
+<!-- ÖN SÖYLEŞME -->
+<div class="note">
+  <strong>Bu doküman hakkında:</strong> Ana bitirme raporunda (40 sayfa) "Planlanan / İleri Aşama" olarak tanımlanan yönetici paneli (FR-11),
+  bu çalışmanın devamında Next.js 15 ile geliştirilmiş ve çalışır hale getirilmiştir.
+  Bu ek bölüm; panelin mimari kararlarını, sayfalarını, ekran akışlarını ve teknik detaylarını belgelemektedir.
+</div>
+
+<h2>EK-C: Yönetici Paneli (Admin Paneli)</h2>
+
+<!-- İÇİNDEKİLER -->
+<h3>İçindekiler</h3>
+<ul>
+  <li>C.1 — Genel Bakış ve Motivasyon</li>
+  <li>C.2 — Teknoloji Seçimi ve Mimari</li>
+  <li>C.3 — Proje Yapısı ve Dosya Organizasyonu</li>
+  <li>C.4 — Kimlik Doğrulama ve Yetkilendirme</li>
+  <li>C.5 — Sayfa Kataloğu (Sayfa Sayfa Analiz)</li>
+  <li>C.6 — API Rotaları</li>
+  <li>C.7 — Veritabanı Erişimi ve Güvenlik</li>
+  <li>C.8 — Kullanıcı Arayüzü Tasarım Kararları</li>
+  <li>C.9 — Çalıştırma ve Dağıtım Rehberi</li>
+  <li>C.10 — Değerlendirme ve İlerideki Çalışmalar</li>
+</ul>
+
+<hr class="divider"/>
+<div class="page-num">— EK-C, Sayfa 1 —</div>
+
+<!-- C.1 -->
+<div class="page-break">
+<h2>C.1 Genel Bakış ve Motivasyon</h2>
+
+<p>
+  Ana bitirme raporunun "Kapsam" bölümünde (§1.3) belirtildiği üzere yönetici paneli, istasyon ve filo yönetimi,
+  arıza müdahalesi ve operasyonel denetimi karşılayan bileşen olarak <em>planlanan</em> kapsam içinde tanımlanmıştır (FR-11).
+  Söz konusu bileşen; mobil uygulamanın teslim tarihinden sonra gerçekleştirilen ek geliştirme çalışmasıyla
+  tamamlanmış ve işlevsel bir ürün olarak sisteme entegre edilmiştir.
+</p>
+
+<p>
+  Yönetici panelinin birincil amacı; Supabase veritabanında tutulan istasyon, bisiklet, kullanıcı ve kiralama
+  verilerinin, teknik bilgi gerekmeksizin yetkili operatörler tarafından yönetilebilmesidir. Panel, ayrı bir web
+  uygulaması olarak çalışmakta; kimlik doğrulaması için Supabase Auth, veri erişimi için PostgreSQL
+  <code>service_role</code> anahtarı kullanmaktadır.
+</p>
+
+<h3>Temel Yönetim Gereksinimleri</h3>
+<table>
+  <tr><th>Kod</th><th>Gereksinim</th><th>Durum</th></tr>
+  <tr><td>ADM-01</td><td>İstasyon ekleme, silme ve müsait bisiklet sayısı senkronizasyonu</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+  <tr><td>ADM-02</td><td>Bisiklet ekleme, silme ve istasyona atama</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+  <tr><td>ADM-03</td><td>Kullanıcı listesi; ad, bakiye ve admin bayrağı düzenleme</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+  <tr><td>ADM-04</td><td>Kiralama geçmişini durum filtresiyle görüntüleme</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+  <tr><td>ADM-05</td><td>Uygulama fiyat ve bakiye limitlerini güncelleme</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+  <tr><td>ADM-06</td><td>Günlük / haftalık / toplam sürüş gelirini anlık görüntüleme</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+  <tr><td>ADM-07</td><td>IoT cihaz kimliği ve durum bilgisi yönetimi</td><td><span class="badge badge-done">Tamamlandı</span></td></tr>
+</table>
+</div>
+
+<!-- C.2 -->
+<div class="page-break">
+<h2>C.2 Teknoloji Seçimi ve Mimari</h2>
+
+<h3>C.2.1 Neden Next.js?</h3>
+<p>
+  Yönetici paneli için <strong>Next.js 15 (App Router)</strong> tercih edilmiştir. Bu tercihin başlıca nedenleri şunlardır:
+</p>
+<ul>
+  <li>Sunucu Bileşenleri (Server Components) sayesinde yönetici sayfaları, doğrudan sunucu tarafında
+  Supabase sorgularını gerçekleştirir; hassas <code>service_role</code> anahtarı asla tarayıcıya gönderilmez.</li>
+  <li>API Rotaları (Route Handlers) ile CRUD işlemleri için ayrı bir backend servisine gerek kalmadan
+  güvenli uç noktalar tanımlanabilir.</li>
+  <li>TypeScript desteği, Supabase'in tip sistemleriyle uyumlu statik tip denetimi sağlar.</li>
+  <li>Tailwind CSS ile Flutter'ın <code>AppTheme</code> renk paleti web ortamında birebir yeniden oluşturulmuştur.</li>
+</ul>
+
+<h3>C.2.2 Mimari Diyagram</h3>
+<div class="arch-box">
+  <pre>
+┌─────────────────────────────────────────────────────┐
+│              Tarayıcı (Admin Kullanıcısı)            │
+│                                                      │
+│  ┌──────────────┐     ┌──────────────────────────┐  │
+│  │  Login Form  │     │  Dashboard / Sayfalar    │  │
+│  │  (Client)    │     │  (Server Components)     │  │
+│  └──────┬───────┘     └────────────┬─────────────┘  │
+│         │                          │                 │
+└─────────┼──────────────────────────┼─────────────────┘
+          │                          │
+          ▼                          ▼
+┌─────────────────────────────────────────────────────┐
+│              Next.js 15 (App Router)                 │
+│                                                      │
+│  ┌────────────────────┐  ┌───────────────────────┐  │
+│  │  middleware.ts     │  │  /api/admin/*          │  │
+│  │  (Oturum yenileme) │  │  (Route Handlers)     │  │
+│  └────────────────────┘  └───────────────────────┘  │
+│           │                          │               │
+│           ▼                          ▼               │
+│  ┌────────────────┐      ┌──────────────────────┐   │
+│  │ Supabase SSR   │      │  Service Role Client │   │
+│  │ (anon key)     │      │  (service_role key)  │   │
+│  └────────────────┘      └──────────────────────┘   │
+└─────────────────────────────────────────────────────┘
+          │                          │
+          ▼                          ▼
+┌─────────────────────────────────────────────────────┐
+│         Supabase (PostgreSQL + Auth)                  │
+│  auth.users | public.users | stations | bikes        │
+│  rentals | transactions | app_settings               │
+└─────────────────────────────────────────────────────┘
+  </pre>
+</div>
+
+<h3>C.2.3 Kullanılan Teknolojiler</h3>
+<table>
+  <tr><th>Teknoloji</th><th>Versiyon</th><th>Kullanım Amacı</th></tr>
+  <tr><td>Next.js</td><td>15.x (App Router)</td><td>Web çerçevesi, Server Components, Route Handlers</td></tr>
+  <tr><td>TypeScript</td><td>5.x</td><td>Statik tip denetimi</td></tr>
+  <tr><td>Tailwind CSS</td><td>3.x</td><td>Yardımcı-öncelikli CSS, Flutter temasıyla uyumlu renk paleti</td></tr>
+  <tr><td>@supabase/ssr</td><td>0.6.x</td><td>Çerez tabanlı oturum yönetimi (SSR uyumlu)</td></tr>
+  <tr><td>@supabase/supabase-js</td><td>2.x</td><td>Service role ile doğrudan veritabanı erişimi</td></tr>
+  <tr><td>lottie-web</td><td>son sürüm</td><td>Flutter splash animasyonunun web'de gösterimi</td></tr>
+  <tr><td>next/font (Inter)</td><td>—</td><td>Flutter GoogleFonts.inter ile görsel uyum</td></tr>
+</table>
+</div>
+
+<!-- C.3 -->
+<div class="page-break">
+<h2>C.3 Proje Yapısı ve Dosya Organizasyonu</h2>
+
+<p>Admin paneli, ana Flutter projesinin alt klasörü olarak <code>binelim/admin_paneli/</code> dizininde konumlandırılmıştır.
+Bu yapı, aynı repository içinde Flutter ve Next.js projelerinin bir arada yaşamasına olanak tanır.</p>
+
+<pre>
+binelim/
+└── admin_paneli/
+    ├── app/
+    │   ├── layout.tsx              # Kök layout (Inter font, globals.css)
+    │   ├── page.tsx                # Kök yönlendirici (/ → /dashboard veya /login)
+    │   ├── globals.css             # CSS değişkenleri (Flutter AppTheme renkleri)
+    │   ├── login/
+    │   │   └── page.tsx            # Giriş sayfası
+    │   ├── (admin)/                # Grup layout — admin oturum kontrolü
+    │   │   ├── layout.tsx          # Sidebar + assertAdminSession()
+    │   │   ├── dashboard/page.tsx  # Özet istatistikler ve gelir kartları
+    │   │   ├── stations/page.tsx   # İstasyon yönetimi
+    │   │   ├── bikes/page.tsx      # Bisiklet yönetimi
+    │   │   ├── users/page.tsx      # Kullanıcı yönetimi
+    │   │   ├── rentals/page.tsx    # Kiralama geçmişi
+    │   │   └── settings/page.tsx   # Uygulama ayarları
+    │   └── api/
+    │       └── admin/
+    │           ├── stations/route.ts       # GET, POST
+    │           ├── stations/[id]/route.ts  # PATCH, DELETE
+    │           ├── bikes/route.ts          # GET, POST
+    │           ├── bikes/[id]/route.ts     # PATCH, DELETE
+    │           ├── users/route.ts          # GET, PATCH
+    │           ├── rentals/route.ts        # GET
+    │           ├── settings/route.ts       # GET, PATCH
+    │           └── sync-stations/route.ts  # POST (RPC çağrısı)
+    ├── components/
+    │   ├── LoginForm.tsx           # Giriş formu (Client Component)
+    │   ├── LogoutButton.tsx        # Çıkış düğmesi (Client Component)
+    │   ├── LottieAnimation.tsx     # lottie-web sarmalayıcı (Client Component)
+    │   ├── StationCreateForm.tsx   # İstasyon oluşturma formu
+    │   ├── DeleteStationButton.tsx # İstasyon silme düğmesi
+    │   ├── SyncStationsButton.tsx  # Bisiklet sayısı senkronizasyonu
+    │   ├── BikeCreateForm.tsx      # Bisiklet oluşturma formu
+    │   ├── DeleteBikeButton.tsx    # Bisiklet silme düğmesi
+    │   ├── UserEditForm.tsx        # Kullanıcı düzenleme formu
+    │   └── SettingsForm.tsx        # Ayarlar formu
+    ├── lib/
+    │   ├── supabase/
+    │   │   ├── client.ts           # Browser Supabase istemcisi (anon key)
+    │   │   ├── server.ts           # Server Supabase istemcisi (çerez + anon key)
+    │   │   └── admin.ts            # Service role istemcisi (RLS atlama)
+    │   ├── admin-api.ts            # requireAdmin() yardımcı fonksiyonu
+    │   └── admin-session.ts        # assertAdminSession() (Server Component)
+    ├── middleware.ts                # Çerez tabanlı oturum yenileme
+    ├── public/
+    │   ├── logo.png                # Flutter logo (lib/assets/logo/logo.png)
+    │   └── splashbike.json         # Flutter Lottie animasyonu
+    ├── .env.local                  # Ortam değişkenleri (git'e alınmaz)
+    ├── .env.example                # Örnek ortam dosyası
+    ├── package.json
+    ├── next.config.ts
+    ├── tailwind.config.ts
+    └── tsconfig.json
+</pre>
+<div class="page-num">— EK-C, Sayfa 3 —</div>
+</div>
+
+<!-- C.4 -->
+<div class="page-break">
+<h2>C.4 Kimlik Doğrulama ve Yetkilendirme</h2>
+
+<h3>C.4.1 İki Katmanlı Güvenlik Modeli</h3>
+<p>Admin paneli, iki ayrı doğrulama katmanı üzerine inşa edilmiştir:</p>
+
+<ol>
+  <li><strong>Supabase Auth (JWT):</strong> Kullanıcı e-posta ve şifre ile <code>signInWithPassword</code> üzerinden giriş yapar.
+  Oturum, <code>@supabase/ssr</code> kütüphanesi tarafından HTTP çerezleri aracılığıyla yönetilir.</li>
+  <li><strong>is_admin Bayrağı:</strong> Geçerli oturum olsa bile <code>public.users</code> tablosundaki <code>is_admin = true</code>
+  koşulu sağlanmadan panel erişimi reddedilir.</li>
+</ol>
+
+<div class="arch-box">
+  <h4>Kimlik Doğrulama Akışı</h4>
+  <pre>
+Kullanıcı giriş yapar
+      │
+      ▼
+Supabase Auth → JWT çerezine yazılır
+      │
+      ▼
+Sayfa isteği gelir → middleware.ts oturumu yeniler
+      │
+      ▼
+(admin) layout → assertAdminSession()
+      │
+      ├─ auth.getUser() → kullanıcı yok → /login yönlendir
+      │
+      └─ service_role ile public.users sorgusu
+                │
+                ├─ is_admin = false → /login?error=unauthorized
+                │
+                └─ is_admin = true → sayfayı render et
+  </pre>
+</div>
+
+<h3>C.4.2 API Rotalarında Yetkilendirme</h3>
+<p>Her API rotası, işlem öncesinde <code>requireAdmin()</code> fonksiyonunu çağırır. Bu fonksiyon:</p>
+<ul>
+  <li>Çerezden aktif oturumu doğrular,</li>
+  <li>Service role ile <code>public.users</code> tablosunu sorgular,</li>
+  <li>Koşul sağlanmazsa <code>401</code> veya <code>403</code> HTTP yanıtı döner.</li>
+</ul>
+
+<h3>C.4.3 Service Role ve RLS</h3>
+<p>
+  <code>SUPABASE_SERVICE_ROLE_KEY</code> ortam değişkeni yalnızca sunucu tarafında kullanılır; istemci
+  tarayıcısına asla iletilmez. Bu anahtar Row Level Security (RLS) politikalarını atlar ve tabloya
+  doğrudan tam erişim sağlar. Flutter uygulamasının kullandığı <code>anon</code> anahtar ise yalnızca
+  tarayıcı istemcisi için yapılandırılmıştır.
+</p>
+
+<div class="note">
+  <strong>Güvenlik Notu:</strong> <code>SUPABASE_SERVICE_ROLE_KEY</code> değeri yalnızca
+  <code>.env.local</code> dosyasında saklanmalı; bu dosya <code>.gitignore</code> ile sürüm kontrolünden
+  dışarıda tutulmalıdır.
+</div>
+<div class="page-num">— EK-C, Sayfa 4 —</div>
+</div>
+
+<!-- C.5 SAYFA KATALOĞU -->
+<div class="page-break">
+<h2>C.5 Sayfa Kataloğu</h2>
+<p>Panel toplam <strong>7 ana sayfadan</strong> oluşmaktadır. Her sayfa aşağıda teknik ve işlevsel açıdan ayrıntılı biçimde ele alınmıştır.</p>
+
+<!-- GİRİŞ -->
+<hr class="divider"/>
+<h3>C.5.1 Giriş Sayfası (<code>/login</code>)</h3>
+
+<div class="screen-row">
+  <div class="screen-box">
+    <h4>Sol Panel</h4>
+    <ul>
+      <li>Koyu yeşil degrade arka plan (<code>#1B5E20 → #2E7D32 → #388E3C</code>)</li>
+      <li>Flutter splash animasyonu (<code>splashbike.json</code>) lottie-web ile oynatılıyor</li>
+      <li>Animasyon hızı 0.6x; her döngü sonrası 1 saniye bekleme</li>
+      <li>"Binelim" ve "Daha yeşil bir dünya için!" yazıları</li>
+    </ul>
+  </div>
+  <div class="screen-box">
+    <h4>Sağ Panel (Form)</h4>
+    <ul>
+      <li>Logo (<code>logo.png</code>) yuvarlatılmış beyaz kart içinde</li>
+      <li>E-posta ve şifre alanları</li>
+      <li>"Beni hatırla" onay kutusu — oturumu tarayıcı kapandığında da korur</li>
+      <li>Hata mesajları kırmızı uyarı kutusunda gösterilir</li>
+    </ul>
+  </div>
+</div>
+
+<p><strong>Teknik Notlar:</strong></p>
+<ul>
+  <li>Giriş başarılı olunca <code>/dashboard</code>'a yönlendirilir; <code>is_admin</code> kontrolü dashboard layout'unda yapılır.</li>
+  <li>Lottie animasyonu <code>LottieAnimation</code> isimli Client Component ile dinamik olarak import edilir; bu, ilk sayfa yükleme boyutunu küçültür.</li>
+  <li>Şifre sıfırlama için Flutter uygulamasındaki derin bağlantı akışı kullanılır; panel üzerinden ayrı bir sıfırlama akışı tanımlanmamıştır.</li>
+</ul>
+
+<!-- ÖZET -->
+<hr class="divider"/>
+<h3>C.5.2 Özet (Dashboard) — <code>/dashboard</code></h3>
+
+<p>Panelin açılış sayfasıdır. Tüm veriler <strong>sunucu tarafında</strong> render edilir; <code>Promise.all</code> ile
+eş zamanlı sorgular çalıştırılarak gecikme minimize edilir.</p>
+
+<h4>İstatistik Kartları (5 Kart)</h4>
+<table>
+  <tr><th>Kart</th><th>Sorgu</th><th>Renk</th></tr>
+  <tr><td>İstasyon</td><td><code>stations</code> tablosu COUNT</td><td>Yeşil</td></tr>
+  <tr><td>Bisiklet</td><td><code>bikes</code> tablosu COUNT</td><td>Yeşil</td></tr>
+  <tr><td>Kullanıcı</td><td><code>users</code> tablosu COUNT</td><td>Amber</td></tr>
+  <tr><td>Aktif Kiralama</td><td><code>rentals WHERE status='active'</code> COUNT</td><td>Mavi</td></tr>
+  <tr><td>Tamamlanan Sürüş</td><td><code>rentals WHERE status='completed'</code> COUNT</td><td>Mor</td></tr>
+</table>
+
+<h4>Sürüş Geliri Kartları (3 Kart)</h4>
+<table>
+  <tr><th>Kart</th><th>Sorgu</th></tr>
+  <tr><td>Günlük Sürüş Geliri</td><td><code>transactions WHERE type='payment' AND created_at >= bugün 00:00</code></td></tr>
+  <tr><td>Haftalık Sürüş Geliri</td><td><code>transactions WHERE type='payment' AND created_at >= haftanın pazartesisi</code></td></tr>
+  <tr><td>Toplam Sürüş Geliri</td><td><code>transactions WHERE type='payment'</code> (tüm zamanlar)</td></tr>
+</table>
+
+<p>Gelirler <code>transactions</code> tablosundan hesaplanmaktadır; zira Flutter uygulamasında kiralama bitişinde
+<code>execute_deduction</code> RPC'si bu tabloya ödeme kaydı ekler.</p>
+<div class="page-num">— EK-C, Sayfa 5 —</div>
+</div>
+
+<!-- İSTASYONLAR -->
+<div class="page-break">
+
+<hr class="divider"/>
+<h3>C.5.3 İstasyonlar Sayfası — <code>/stations</code></h3>
+
+<p>Sistemdeki tüm istasyonların listelendiği ve yönetildiği sayfadır. Veriler <code>service_role</code> ile
+<code>stations</code> tablosundan çekilir; ad'a göre sıralanır.</p>
+
+<h4>Sayfa Bileşenleri</h4>
+<ul>
+  <li><strong>Senkronizasyon Düğmesi:</strong> <code>sync_stations_available_bikes</code> RPC'sini tetikler.
+  Bu fonksiyon, <code>bikes</code> tablosundaki gerçek duruma göre tüm istasyonların <code>available_bikes</code> sütununu günceller.</li>
+  <li><strong>Yeni İstasyon Formu:</strong> Açılıp kapanabilir (toggle) form; ad, adres, enlem, boylam, slot sayısı, IoT cihaz ID ve IoT durum alanlarını içerir.</li>
+  <li><strong>İstasyon Tablosu:</strong> Ad/adres, koordinatlar, müsait/toplam slot, IoT cihaz kimliği, IoT durumu (online/offline rozeti) ve silme düğmesi.</li>
+</ul>
+
+<h4>Tablo Sütunları</h4>
+<table>
+  <tr><th>Sütun</th><th>Veri Kaynağı</th><th>Açıklama</th></tr>
+  <tr><td>Ad / Adres</td><td>name, address</td><td>İstasyon adı ve adres metni</td></tr>
+  <tr><td>Konum</td><td>latitude, longitude</td><td>4 ondalık basamakla gösterilir</td></tr>
+  <tr><td>Slot / Müsait</td><td>available_bikes / total_slots</td><td>Yeşil renkte müsait sayısı</td></tr>
+  <tr><td>IoT</td><td>iot_device_id, iot_status</td><td>Cihaz ID mono font; online yeşil, offline gri rozet</td></tr>
+  <tr><td>İşlem</td><td>—</td><td>Kırmızı "Sil" düğmesi; onay penceresiyle silme</td></tr>
+</table>
+
+<div class="note">
+  <strong>Tasarım Kararı:</strong> İstasyon düzenleme (PATCH) işlevi API rotasında tanımlanmış olmakla birlikte
+  mevcut arayüzde yalnızca silme ve ekleme işlemleri yer almaktadır. Düzenleme formu ileriki aşamada
+  tabloya satır içi düzenleme olarak eklenebilir.
+</div>
+
+<!-- BİSİKLETLER -->
+<hr class="divider"/>
+<h3>C.5.4 Bisikletler Sayfası — <code>/bikes</code></h3>
+
+<p>Sistemdeki tüm bisikletlerin listelendiği ve yönetildiği sayfadır. QR kodu anahtara göre sıralı liste sunulur.</p>
+
+<h4>Yeni Bisiklet Formu</h4>
+<p>Form, "İstasyona yerleştir" onay kutusuna göre iki modda çalışır:</p>
+<ul>
+  <li><strong>İstasyonlu mod:</strong> QR kod + istasyon seçimi + slot numarası zorunludur.
+  Kayıt sonrası <code>sync_stations_available_bikes</code> RPC'si otomatik çalıştırılır.</li>
+  <li><strong>Depo modu:</strong> Yalnızca QR kod gereklidir; <code>station_id</code> ve <code>slot_number</code> NULL kalır
+  (veritabanı kısıtı: ikisi birlikte NULL veya birlikte NOT NULL olmalıdır).</li>
+</ul>
+
+<h4>Durum Rozetleri</h4>
+<table>
+  <tr><th>Durum</th><th>Koşul</th><th>Renk</th></tr>
+  <tr><td>müsait</td><td>is_active=true, is_reserved=false</td><td>Yeşil</td></tr>
+  <tr><td>kirada</td><td>is_active=true, is_reserved=true</td><td>Amber</td></tr>
+  <tr><td>pasif</td><td>is_active=false</td><td>Gri</td></tr>
+</table>
+<div class="page-num">— EK-C, Sayfa 6 —</div>
+</div>
+
+<!-- KULLANICILAR -->
+<div class="page-break">
+
+<hr class="divider"/>
+<h3>C.5.5 Kullanıcılar Sayfası — <code>/users</code></h3>
+
+<p>Tüm kayıtlı kullanıcıların listelendiği ve düzenlenebildiği sayfadır. Kayıt tarihine göre azalan sırayla gösterilir.</p>
+
+<h4>Kullanıcı Düzenleme Formu</h4>
+<p>Her kullanıcı satırı, satır içi bir form aracılığıyla düzenlenebilir:</p>
+<table>
+  <tr><th>Alan</th><th>Düzenleme İmkânı</th><th>Kısıtlama</th></tr>
+  <tr><td>E-posta</td><td>Görüntüleme (salt okunur)</td><td>Auth üzerinden değiştirilmeli</td></tr>
+  <tr><td>Ad Soyad</td><td>Düzenlenebilir</td><td>—</td></tr>
+  <tr><td>Telefon</td><td>Düzenlenebilir</td><td>—</td></tr>
+  <tr><td>Bakiye (TL)</td><td>Düzenlenebilir (sayısal)</td><td>Negatif değer girilmemelidir</td></tr>
+  <tr><td>Admin Bayrağı</td><td>Onay kutusu</td><td>Giriş yapan admin kendi bayrağını kaldıramaz</td></tr>
+</table>
+
+<div class="note">
+  <strong>Güvenlik Notu:</strong> Bakiye manuel olarak düzenlenmesi yalnızca operasyon amaçlıdır.
+  Üretim ortamında bu işlem, yalnızca yetkili personelin erişebildiği rollere kısıtlanmalıdır.
+</div>
+
+<!-- KİRALAMALAR -->
+<hr class="divider"/>
+<h3>C.5.6 Kiralamalar Sayfası — <code>/rentals</code></h3>
+
+<p>Tüm kiralama kayıtlarının listelendiği sayfadır. Başlangıç zamanına göre azalan sırayla, en fazla 80 kayıt gösterilir.</p>
+
+<h4>Durum Filtreleri</h4>
+<p>Sayfanın üst bölümündeki düğmelerle kiralamalar filtrelerebilir:</p>
+<ul>
+  <li><strong>Tümü:</strong> Tüm kiralamalar</li>
+  <li><strong>Aktif:</strong> <code>status = 'active'</code> — devam eden kiralamalar</li>
+  <li><strong>Tamamlanan:</strong> <code>status = 'completed'</code></li>
+  <li><strong>İptal:</strong> <code>status = 'cancelled'</code></li>
+</ul>
+
+<h4>Tablo Sütunları</h4>
+<table>
+  <tr><th>Sütun</th><th>Veri</th></tr>
+  <tr><td>Başlangıç</td><td>start_time — Türkçe tarih/saat formatı</td></tr>
+  <tr><td>Bitiş</td><td>end_time — tamamlanmamış kiralamada "—"</td></tr>
+  <tr><td>Durum</td><td>Renkli rozet: active=amber, completed=yeşil, cancelled=gri</td></tr>
+  <tr><td>Ücret</td><td>total_price (TL)</td></tr>
+  <tr><td>user/bike</td><td>UUID'nin ilk 8 karakteri (gizlilik)</td></tr>
+</table>
+
+<!-- AYARLAR -->
+<hr class="divider"/>
+<h3>C.5.7 Uygulama Ayarları — <code>/settings</code></h3>
+
+<p><code>app_settings</code> tablosundaki tek satır üzerinde okuma/güncelleme yapılır.
+Bu tablo Flutter uygulamasının fiyatlandırma ve bakiye kurallarını dinamik olarak yönetmesini sağlar.</p>
+
+<table>
+  <tr><th>Alan</th><th>Açıklama</th><th>Flutter Karşılığı</th></tr>
+  <tr><td>price_per_minute</td><td>Dakika başı kiralama ücreti (TL)</td><td><code>AppConfigService.pricePerMinute</code></td></tr>
+  <tr><td>min_topup</td><td>Minimum bakiye yükleme tutarı (TL)</td><td><code>AppConfigService.minTopUp</code></td></tr>
+  <tr><td>max_topup</td><td>Maksimum bakiye yükleme tutarı (TL)</td><td><code>AppConfigService.maxTopUp</code></td></tr>
+  <tr><td>min_rental_balance</td><td>Kiralama için gerekli minimum bakiye (TL)</td><td><code>AppConfigService.minRentalBalance</code></td></tr>
+</table>
+
+<p>Değerler güncellendikten sonra Flutter uygulaması bir sonraki uygulama açılışında Supabase'den yeni
+değerleri çekecektir; yeniden derleme gerekmez.</p>
+<div class="page-num">— EK-C, Sayfa 7 —</div>
+</div>
+
+<!-- C.6 API ROTALARI -->
+<div class="page-break">
+<h2>C.6 API Rotaları</h2>
+
+<p>Tüm mutasyon işlemleri (oluşturma, güncelleme, silme) Next.js Route Handler'ları aracılığıyla
+<code>/api/admin/*</code> öneki altında gerçekleştirilir. Her rota, ilk adımda <code>requireAdmin()</code>
+kontrolü çalıştırır.</p>
+
+<table>
+  <tr><th>Rota</th><th>Method</th><th>İşlev</th></tr>
+  <tr><td><code>/api/admin/stations</code></td><td>GET</td><td>Tüm istasyonları listele</td></tr>
+  <tr><td><code>/api/admin/stations</code></td><td>POST</td><td>Yeni istasyon oluştur</td></tr>
+  <tr><td><code>/api/admin/stations/[id]</code></td><td>PATCH</td><td>İstasyon güncelle</td></tr>
+  <tr><td><code>/api/admin/stations/[id]</code></td><td>DELETE</td><td>İstasyon sil</td></tr>
+  <tr><td><code>/api/admin/bikes</code></td><td>GET</td><td>Tüm bisikletleri listele</td></tr>
+  <tr><td><code>/api/admin/bikes</code></td><td>POST</td><td>Yeni bisiklet oluştur</td></tr>
+  <tr><td><code>/api/admin/bikes/[id]</code></td><td>PATCH</td><td>Bisiklet güncelle</td></tr>
+  <tr><td><code>/api/admin/bikes/[id]</code></td><td>DELETE</td><td>Bisiklet sil + senkronizasyon</td></tr>
+  <tr><td><code>/api/admin/users</code></td><td>GET</td><td>Kullanıcı listesi</td></tr>
+  <tr><td><code>/api/admin/users</code></td><td>PATCH</td><td>Kullanıcı güncelle (bakiye, admin vb.)</td></tr>
+  <tr><td><code>/api/admin/rentals</code></td><td>GET</td><td>Kiralama listesi (status filtresi + limit)</td></tr>
+  <tr><td><code>/api/admin/settings</code></td><td>GET</td><td>Uygulama ayarlarını getir</td></tr>
+  <tr><td><code>/api/admin/settings</code></td><td>PATCH</td><td>Uygulama ayarlarını güncelle</td></tr>
+  <tr><td><code>/api/admin/sync-stations</code></td><td>POST</td><td><code>sync_stations_available_bikes</code> RPC</td></tr>
+</table>
+
+<h2>C.7 Veritabanı Erişimi ve Güvenlik</h2>
+
+<h3>C.7.1 İki İstemci Stratejisi</h3>
+<p>Admin paneli iki farklı Supabase istemcisi kullanır:</p>
+<table>
+  <tr><th>İstemci</th><th>Anahtar</th><th>Kullanım Yeri</th><th>RLS</th></tr>
+  <tr><td><code>createServerSupabaseClient()</code></td><td>anon key</td><td>Oturum doğrulama</td><td>Aktif</td></tr>
+  <tr><td><code>getServiceRoleClient()</code></td><td>service_role</td><td>Tüm CRUD işlemleri</td><td>Atlanır</td></tr>
+</table>
+
+<h3>C.7.2 Gerekli PostgreSQL Yetkileri</h3>
+<p>Tablolar SQL dosyasıyla oluşturulduğundan <code>service_role</code>'e tablo erişim yetkisi ayrıca verilmelidir:</p>
+<pre>
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+</pre>
+
+<h3>C.7.3 Kullanılan Mevcut RPC Fonksiyonları</h3>
+<p>Admin paneli, Flutter uygulamasıyla paylaşılan aşağıdaki RPC fonksiyonlarını çağırır:</p>
+<table>
+  <tr><th>RPC</th><th>Panel Kullanımı</th></tr>
+  <tr><td><code>sync_stations_available_bikes()</code></td><td>Bisiklet ekle/sil/güncelle sonrası otomatik çağrılır</td></tr>
+</table>
+<div class="page-num">— EK-C, Sayfa 8 —</div>
+</div>
+
+<!-- C.8 UI TASARIM -->
+<div class="page-break">
+<h2>C.8 Kullanıcı Arayüzü Tasarım Kararları</h2>
+
+<h3>C.8.1 Flutter AppTheme ile Görsel Uyum</h3>
+<p>Flutter projesindeki <code>app_theme.dart</code> dosyasındaki renk sabitleri CSS değişkenleri olarak
+<code>globals.css</code>'e aktarılmış; böylece mobil uygulama ve web paneli görsel dil birliğini korumuştur.</p>
+
+<table>
+  <tr><th>Flutter Sabiti</th><th>Hex Değeri</th><th>Panel CSS Değişkeni</th><th>Kullanım</th></tr>
+  <tr><td>primaryGreen</td><td>#2E7D32</td><td>--primary</td><td>Butonlar, aktif linkler, vurgular</td></tr>
+  <tr><td>primaryGreenDark</td><td>#1B5E20</td><td>--primary-dark</td><td>Sidebar degrade başlangıcı</td></tr>
+  <tr><td>primaryGreenLight</td><td>#4CAF50</td><td>--primary-light</td><td>Hover durumları</td></tr>
+  <tr><td>accentAmber</td><td>#FFA726</td><td>--accent</td><td>Uyarı rozetleri</td></tr>
+  <tr><td>backgroundGrey</td><td>#F1F5F1</td><td>--background</td><td>Sayfa arka planı</td></tr>
+  <tr><td>cardWhite</td><td>#FFFFFF</td><td>--card</td><td>Kart arka planları</td></tr>
+  <tr><td>textPrimary</td><td>#1A1A2E</td><td>--foreground</td><td>Ana metin rengi</td></tr>
+  <tr><td>textSecondary</td><td>#6B7280</td><td>--text-secondary</td><td>Yardımcı metin</td></tr>
+</table>
+
+<h3>C.8.2 Logo ve Animasyon Entegrasyonu</h3>
+<p>
+  <code>public/logo.png</code>: Flutter projesindeki <code>lib/assets/logo/logo.png</code> dosyasının kopyasıdır.
+  Sidebar'da yeşil arka planlı yuvarlatılmış kart içinde, giriş sayfasında ise beyaz kart içinde gösterilmektedir.
+</p>
+<p>
+  <code>public/splashbike.json</code>: Flutter uygulamasındaki <code>lib/assets/splash/splashbike.json</code>
+  Lottie animasyonunun kopyasıdır. Animasyon <code>1242 × 184 px</code> doğal boyutundadır (yatay bisiklet sahnesi);
+  web'de container genişliğine <code>aspect-ratio: 1242/184</code> ile ölçeklenerek gösterilir.
+</p>
+
+<h3>C.8.3 Server / Client Bileşen Ayrımı</h3>
+<p>Next.js App Router'ın Server/Client bileşen ayrımı şu prensiple uygulanmıştır:</p>
+<ul>
+  <li><strong>Server Components:</strong> Veri sorgulama ve sayfa render işlemleri (tüm sayfalar ve layout'lar)</li>
+  <li><strong>Client Components (<code>"use client"</code>):</strong> Etkileşimli formlar, düğmeler, animasyon oynatıcısı</li>
+</ul>
+<p>Bu ayrım sayesinde hassas <code>service_role</code> anahtarı yalnızca sunucu tarafında çalışır; istemci bundle'ına dahil edilmez.</p>
+<div class="page-num">— EK-C, Sayfa 9 —</div>
+</div>
+
+<!-- C.9 ÇALIŞTIRMA -->
+<div class="page-break">
+<h2>C.9 Çalıştırma ve Dağıtım Rehberi</h2>
+
+<h3>C.9.1 Ön Koşullar</h3>
+<ul>
+  <li>Node.js ≥ 20 (önerilir)</li>
+  <li>npm ≥ 10</li>
+  <li>Yapılandırılmış Supabase projesi (Flutter uygulamasıyla aynı proje)</li>
+</ul>
+
+<h3>C.9.2 Geliştirme Ortamı</h3>
+<pre>
+# 1. Admin paneli dizinine gir
+cd binelim/admin_paneli
+
+# 2. Bağımlılıkları yükle
+npm install
+
+# 3. Ortam değişkenlerini ayarla
+#    .env.example dosyasını .env.local olarak kopyala
+copy .env.example .env.local
+# .env.local içini doldur:
+#   NEXT_PUBLIC_SUPABASE_URL=...
+#   NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+#   SUPABASE_SERVICE_ROLE_KEY=...
+
+# 4. Supabase'de tablo izinleri ver (bir kez)
+#    Dashboard > SQL Editor:
+#    GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+#    GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+
+# 5. Geliştirme sunucusunu başlat
+npm run dev
+# → http://localhost:3000
+</pre>
+
+<h3>C.9.3 Admin Kullanıcısı Oluşturma</h3>
+<p>Panel, Supabase Auth'ta kayıtlı ve <code>public.users</code> tablosunda <code>is_admin = true</code> olan
+bir hesap gerektirmektedir. İlk kurulumda şu adımlar izlenir:</p>
+<ol>
+  <li>Geliştirme sunucusu çalışırken tarayıcıdan <code>http://localhost:3000/api/setup</code> adresine git.</li>
+  <li>Bu endpoint; Auth'ta <code>admin@binelim.com</code> kullanıcısı oluşturur, <code>public.users</code>'da eşleştirir ve <code>is_admin = true</code> yapar.</li>
+  <li>Başarılı yanıt alındıktan sonra <code>/login</code>'e git ve <code>Admin123!</code> şifresiyle giriş yap.</li>
+  <li>Giriş başarılı olduktan sonra güvenlik amacıyla <code>app/api/setup/route.ts</code> dosyasını sil.</li>
+</ol>
+
+<h3>C.9.4 Üretim Dağıtımı</h3>
+<pre>
+npm run build   # TypeScript + ESLint denetimi + statik sayfa üretimi
+npm start       # Üretim sunucusu
+</pre>
+<p>Panel; Vercel, Railway veya herhangi bir Node.js destekli platformda barındırılabilir.
+Ortam değişkenlerinin platform panelinde güvenli biçimde tanımlanması zorunludur.</p>
+<div class="page-num">— EK-C, Sayfa 10 —</div>
+</div>
+
+<!-- C.10 DEĞERLENDİRME -->
+<div class="page-break">
+<h2>C.10 Değerlendirme ve İlerideki Çalışmalar</h2>
+
+<h3>C.10.1 Tamamlanan Hedefler</h3>
+<p>Ana raporda "Planlanan" olarak işaretlenen FR-11 gereksinimi, aşağıdaki işlevlerle hayata geçirilmiştir:</p>
+<ul>
+  <li>İstasyon, bisiklet, kullanıcı ve kiralama yönetimi tek bir arayüzden sağlanmaktadır.</li>
+  <li>Uygulama ayarları (fiyat, limit) dinamik olarak güncellenebilir; mobil uygulama yeniden derleme gerektirmez.</li>
+  <li>Günlük / haftalık / toplam gelir takibi <code>transactions</code> tablosundan hesaplanmaktadır.</li>
+  <li>IoT cihaz kimliği ve bağlantı durumu görüntülenebilmektedir.</li>
+  <li>Flutter uygulama temasıyla (renk, logo, animasyon) görsel uyum sağlanmıştır.</li>
+</ul>
+
+<h3>C.10.2 İleriki Geliştirme Önerileri</h3>
+<table>
+  <tr><th>Özellik</th><th>Öncelik</th><th>Açıklama</th></tr>
+  <tr><td>İstasyon harita görünümü</td><td>Yüksek</td><td>Sayfada OpenStreetMap embed ile istasyonların konumsal izlenmesi</td></tr>
+  <tr><td>IoT cihaz kayıt/izleme</td><td>Yüksek</td><td>Heartbeat geçmişi, çevrimdışı uyarı ve cihaz ekleme akışı</td></tr>
+  <tr><td>Aktif kiralama müdahalesi</td><td>Orta</td><td>Operatörün aktif kiralama iptal edebilmesi (<code>cancel_rental</code> RPC)</td></tr>
+  <tr><td>Bakım kaydı yönetimi</td><td>Orta</td><td><code>maintenance_logs</code> tablosuna kayıt ekleme ve listeleme</td></tr>
+  <tr><td>Gelir grafikleri</td><td>Orta</td><td>Recharts veya Chart.js ile günlük/haftalık trendi görsel olarak sunma</td></tr>
+  <tr><td>E-posta bildirimleri</td><td>Düşük</td><td>İstasyon offline veya bakiye kritik altına düştüğünde uyarı</td></tr>
+  <tr><td>Rol tabanlı erişim</td><td>Düşük</td><td>Operatör / süper-admin ayrımı için genişletilmiş <code>is_admin</code> sistemi</td></tr>
+  <tr><td>Denetim günlüğü</td><td>Düşük</td><td>Hangi admin hangi değişikliği yaptı — audit log tablosu</td></tr>
+</table>
+
+<h3>C.10.3 Sonuç</h3>
+<p>
+  Yönetici paneli; paylaşımlı bisiklet sisteminin operasyonel tarafını kapatmakta, Flutter mobil uygulamasını
+  tamamlayan ikinci bir yazılım ürünü olarak sisteme dahil edilmektedir. Next.js'in Server Components mimarisi,
+  hassas anahtarların sunucu tarafında kalmasını zorunlu kıldığından güvenlik açısından uygun bir tercih
+  oluşturmuştur. Tek Supabase projesi üzerinde hem mobil hem web istemcisinin çalışması, veritabanı
+  şemasının ve RPC fonksiyonlarının yeniden kullanılmasına olanak tanımış; geliştirme süresini kısaltmıştır.
+</p>
+
+<hr class="divider"/>
+<p style="text-align:center;font-size:10pt;color:#9ca3af;margin-top:20pt">
+  Binelim — Yönetici Paneli Eki &nbsp;|&nbsp; Mehmet Çayır &nbsp;|&nbsp; Nisan 2026
+</p>
+<div class="page-num">— EK-C, Sayfa 11 (Son) —</div>
+</div>
+
+</div><!-- /page -->
+</body>
+</html>

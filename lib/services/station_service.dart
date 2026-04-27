@@ -55,35 +55,35 @@ class StationService {
     }
   }
 
-  /// Tek istasyon getir
-  Future<StationModel?> getStation(String stationId) async {
-    try {
-      // Oncelikle cache'den bak
-      final cached = _cachedStations.where((s) => s.id == stationId).firstOrNull;
-      if (cached != null) return cached;
+  /// Tek istasyon getir.
+  ///
+  /// Not: `stations` tablosuna dogrudan SELECT bazi projelerde RLS ile kapalidir
+  /// (`permission denied for table stations`). Bu durumda [getAllStations] uzerinden
+  /// `get_stations_with_bikes` RPC ile ayni veri alinir.
+  Future<StationModel?> getStation(String stationId, {bool forceRefresh = false}) async {
+    if (!forceRefresh) {
+      final cached = _cachedStations.where((s) => s.id == stationId).toList();
+      if (cached.isNotEmpty) return cached.first;
+    }
 
-      // Cache'de yoksa veritabanindan cek
+    try {
       final response = await SupabaseConfig.client
           .from('stations')
           .select()
           .eq('id', stationId)
           .maybeSingle();
 
-      if (response == null) return null;
+      if (response != null) {
+        return StationModel.fromJson(Map<String, dynamic>.from(response));
+      }
+    } catch (_) {
+      // RLS: authenticated/anon rolune stations SELECT kapali olabilir
+    }
 
-      final station = StationModel.fromJson(response);
-
-      // Bisiklet sayisini hesapla
-      final bikeCount = await SupabaseConfig.client
-          .from('bikes')
-          .select('id')
-          .eq('station_id', stationId)
-          .eq('is_active', true)
-          .eq('is_reserved', false);
-
-      station.availableBikes = (bikeCount as List).length;
-
-      return station;
+    try {
+      final all = await getAllStations(forceRefresh: forceRefresh);
+      final match = all.where((s) => s.id == stationId).toList();
+      return match.isNotEmpty ? match.first : null;
     } catch (e) {
       throw Exception('İstasyon bilgisi alınamadı: ${e.toString()}');
     }
@@ -91,6 +91,74 @@ class StationService {
 
   /// Istasyondaki bisikletleri getir
   Future<List<BikeModel>> getBikesAtStation(String stationId) async {
+    List<BikeModel> mapRowsWithContext(List<dynamic> rows) {
+      final out = <BikeModel>[];
+      for (final raw in rows) {
+        try {
+          final map = Map<String, dynamic>.from(raw as Map);
+          final bike = BikeModel.fromJson(map).withStationContext(stationId);
+          if (bike.isRentable) out.add(bike);
+        } catch (_) {
+          // Tek satir hatali olsa digerlerini goster
+        }
+      }
+      return out;
+    }
+
+    /// Tablo sütun adlari projede/Supabase'de farkli olabiliyor; sirayla dene.
+    Future<List<BikeModel>> fetchFromTable() async {
+      const columns = <String>[
+        'station_id',
+        'current_station_id',
+        'parked_station_id',
+        'dock_station_id',
+      ];
+
+      for (final col in columns) {
+        try {
+          dynamic tableResponse;
+          try {
+            tableResponse = await SupabaseConfig.client
+                .from('bikes')
+                .select()
+                .eq(col, stationId)
+                .eq('is_active', true)
+                .order('slot_number', ascending: true);
+          } catch (_) {
+            // slot_number yoksa siralama olmadan dene
+            tableResponse = await SupabaseConfig.client
+                .from('bikes')
+                .select()
+                .eq(col, stationId)
+                .eq('is_active', true);
+          }
+
+          final rows = tableResponse as List<dynamic>;
+          if (rows.isNotEmpty) {
+            return mapRowsWithContext(rows);
+          }
+        } catch (_) {
+          // Bu sütun yok veya RLS; sonrakine gec
+        }
+      }
+
+      // is_active filtresi farkli isimde olabilir veya tum satirlar pasif sayiliyor olabilir
+      for (final col in columns) {
+        try {
+          final tableResponse = await SupabaseConfig.client
+              .from('bikes')
+              .select()
+              .eq(col, stationId);
+          final rows = tableResponse as List<dynamic>;
+          if (rows.isNotEmpty) {
+            return mapRowsWithContext(rows);
+          }
+        } catch (_) {}
+      }
+
+      return [];
+    }
+
     try {
       final response = await SupabaseConfig.client.rpc(
         'get_bikes_at_station',
@@ -98,13 +166,26 @@ class StationService {
       );
 
       if (response == null) {
-        return [];
+        return fetchFromTable();
       }
 
       final List<dynamic> data = response as List<dynamic>;
-      return data.map((json) => BikeModel.fromJson(json as Map<String, dynamic>)).toList();
+      if (data.isEmpty) {
+        return fetchFromTable();
+      }
+
+      final fromRpc = mapRowsWithContext(data);
+      if (fromRpc.isNotEmpty) {
+        return fromRpc;
+      }
+
+      return fetchFromTable();
     } catch (e) {
-      throw Exception('Bisikletler yüklenirken hata oluştu: ${e.toString()}');
+      try {
+        return await fetchFromTable();
+      } catch (_) {
+        throw Exception('Bisikletler yüklenirken hata oluştu: ${e.toString()}');
+      }
     }
   }
 
@@ -120,7 +201,7 @@ class StationService {
 
       if (response == null) return null;
 
-      return BikeModel.fromJson(response as Map<String, dynamic>);
+      return BikeModel.fromJson(Map<String, dynamic>.from(response as Map));
     } catch (e) {
       throw Exception('Bisiklet aranırken hata oluştu: ${e.toString()}');
     }

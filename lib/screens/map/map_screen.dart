@@ -104,15 +104,18 @@ class _MapScreenState extends State<MapScreen> {
     );
   }
 
-  Future<void> _loadStations() async {
+  /// Istasyonlari API'den ceker. forceRefresh: true ile cache atlanir (yenile butonu icin).
+  Future<void> _loadStations({bool forceRefresh = false}) async {
+    if (forceRefresh && mounted) setState(() => _isLoading = true);
     try {
-      final stations = await StationService().getAllStations();
+      final stations = await StationService().getAllStations(forceRefresh: forceRefresh);
+      if (!mounted) return;
       setState(() {
         _stations = stations;
         _isLoading = false;
       });
     } catch (e) {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -224,7 +227,7 @@ class _MapScreenState extends State<MapScreen> {
                   // Yenile
                   _buildMapButton(
                     icon: Icons.refresh,
-                    onTap: _loadStations,
+                    onTap: () => _loadStations(forceRefresh: true),
                   ),
                 ],
               ),

@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Flutter AppTheme renkleri */
+  --primary:        #2E7D32;
+  --primary-light:  #4CAF50;
+  --primary-dark:   #1B5E20;
+  --accent:         #FFA726;
+  --accent-light:   #FFD54F;
+
+  --background:     #F1F5F1;
+  --card:           #FFFFFF;
+  --border:         #E0E5E0;
+  --foreground:     #1A1A2E;
+  --text-secondary: #6B7280;
+  --text-hint:      #9CA3AF;
+
+  --error:          #E53935;
+  --success:        #43A047;
+  --warning:        #FF9800;
+
+  --sidebar-bg:     #FFFFFF;
+  --sidebar-border: #E0E5E0;
+  --sidebar-hover:  #F1F5F1;
+  --sidebar-active: #E8F5E9;
+  --sidebar-active-text: #2E7D32;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--background); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Pazarlama: azaltılmış hareket — tüm CSS animasyonlarını kıs */
+@media (prefers-reduced-motion: reduce) {
+  .marketing-tech * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/user_model.dart';
 import '../config/supabase_config.dart';
 
@@ -84,7 +85,25 @@ class AuthService {
     await prefs.remove(_storageKeySession);
   }
 
-  /// Supabase RPC ile giris
+  /// RPC'den gelen JSON'da id/created_at tipini UserModel.fromJson icin normalize et (disaridan da kullanilabilir)
+  static Map<String, dynamic> normalizeUserJson(Map<String, dynamic> json) {
+    final out = Map<String, dynamic>.from(json);
+    if (out['id'] != null) out['id'] = out['id'].toString();
+    if (out['created_at'] != null) {
+      final v = out['created_at'];
+      out['created_at'] = v is String ? v : v?.toString();
+    }
+    return out;
+  }
+
+  /// Auth (get_user_profile_for_auth) RPC sonucu ile yerel oturumu kur; sifre sifirlama sonrasi kullanilir
+  Future<void> setUserFromAuthJson(Map<String, dynamic> json) async {
+    _currentUser = UserModel.fromJson(normalizeUserJson(json));
+    await _saveSession(_currentUser!);
+    _authController.add(_currentUser);
+  }
+
+  /// Giris: once Supabase Auth (signInWithPassword), yoksa legacy login_user RPC
   Future<UserModel> login(String email, String password) async {
     if (email.isEmpty || password.isEmpty) {
       throw Exception('E-posta ve şifre boş bırakılamaz');
@@ -94,32 +113,48 @@ class AuthService {
       throw Exception('Şifre en az 6 karakter olmalıdır');
     }
 
+    final normalizedEmail = email.trim().toLowerCase();
+
+    // Supabase Auth ile giriş (zorunlu)
+    try {
+      await SupabaseConfig.client.auth.signInWithPassword(
+        email: normalizedEmail,
+        password: password,
+      );
+    } on AuthException catch (e) {
+      throw Exception(e.message);
+    } catch (e) {
+      throw Exception('Giriş sırasında hata: ${e.toString()}');
+    }
+
+    // Auth oturumu açıldı; public.users profilini getir
     try {
       final response = await SupabaseConfig.client.rpc(
-        'login_user',
-        params: {
-          'p_email': email.trim().toLowerCase(),
-          'p_password': password,
-        },
+        'get_user_profile_for_auth',
       );
 
       if (response == null) {
-        throw Exception('E-posta veya şifre hatalı');
+        await SupabaseConfig.client.auth.signOut();
+        throw Exception(
+          'Giriş yapıldı ancak profil bulunamadı. '
+          'Supabase Database > public.users tablosunda bu e-posta için kayıt olduğundan emin olun '
+          '(demo seed ile ekli olabilir).',
+        );
       }
 
-      _currentUser = UserModel.fromJson(response as Map<String, dynamic>);
+      _currentUser = UserModel.fromJson(
+        normalizeUserJson(response as Map<String, dynamic>),
+      );
       await _saveSession(_currentUser!);
       _authController.add(_currentUser);
       return _currentUser!;
     } catch (e) {
-      if (e.toString().contains('E-posta veya şifre hatalı')) {
-        throw Exception('E-posta veya şifre hatalı');
-      }
-      throw Exception('Giriş sırasında bir hata oluştu: ${e.toString()}');
+      // RPC veya profil parse hatası
+      throw Exception('Profil alınamadı: ${e.toString()}');
     }
   }
 
-  /// Supabase RPC ile kayit
+  /// Kayit: Supabase Auth signUp + public.users trigger ile eslesir; şifremi unuttum e-postasi calisir
   Future<UserModel> register({
     required String email,
     required String password,
@@ -138,41 +173,81 @@ class AuthService {
       throw Exception('Geçerli bir e-posta adresi giriniz');
     }
 
+    final normalizedEmail = email.trim().toLowerCase();
+
     try {
-      final response = await SupabaseConfig.client.rpc(
-        'register_user',
-        params: {
-          'p_email': email.trim().toLowerCase(),
-          'p_password': password,
-          'p_full_name': fullName.trim(),
-          'p_phone': phone?.trim(),
+      final res = await SupabaseConfig.client.auth.signUp(
+        email: normalizedEmail,
+        password: password,
+        data: {
+          'full_name': fullName.trim(),
+          'phone': phone?.trim() ?? '',
         },
       );
 
-      if (response == null) {
+      if (res.user == null) {
         throw Exception('Kayıt başarısız');
       }
 
-      _currentUser = UserModel.fromJson(response as Map<String, dynamic>);
+      // E-posta onayi aciksa oturum gelmeyebilir
+      if (res.session == null) {
+        throw Exception(
+          'Kayıt oluşturuldu. E-posta adresinize gelen onay linkine tıklayıp giriş yapın.',
+        );
+      }
+
+      final response = await SupabaseConfig.client.rpc(
+        'get_user_profile_for_auth',
+      );
+
+      if (response == null) {
+        await SupabaseConfig.client.auth.signOut();
+        // Trigger calismadi veya bu e-posta public.users'da baska id ile var
+        throw Exception(
+          'Profil oluşturulamadı. Supabase SQL Editor\'da handle_new_auth_user trigger\'ını çalıştırdığınızdan emin olun. '
+          'Eğer bu e-posta zaten eski kayıtla varsa, giriş yapın.',
+        );
+      }
+
+      _currentUser = UserModel.fromJson(
+        normalizeUserJson(response as Map<String, dynamic>),
+      );
       await _saveSession(_currentUser!);
       _authController.add(_currentUser);
       return _currentUser!;
+    } on AuthException catch (e) {
+      debugPrint('Auth signUp hatası: ${e.message}');
+      if (e.message.contains('already registered') ||
+          e.message.contains('already exists')) {
+        throw Exception('Bu e-posta adresi zaten kayıtlı. Giriş yapın.');
+      }
+      if (e.message.contains('disabled') || e.message.contains('not allowed')) {
+        throw Exception(
+          'E-posta ile kayıt kapalı. Supabase: Authentication > Providers > Email > Enable signup.',
+        );
+      }
+      throw Exception('Kayıt hatası: ${e.message}');
     } catch (e) {
-      if (e.toString().contains('zaten kayıtlı')) {
-        throw Exception('Bu e-posta adresi zaten kayıtlı');
+      debugPrint('register hatası: $e');
+      if (e.toString().contains('zaten kayıtlı') ||
+          e.toString().contains('already registered')) {
+        rethrow;
       }
       throw Exception('Kayıt sırasında bir hata oluştu: ${e.toString()}');
     }
   }
 
-  /// Cikis yap
+  /// Cikis yap (yerel oturum + Supabase Auth)
   Future<void> logout() async {
+    try {
+      await SupabaseConfig.client.auth.signOut();
+    } catch (_) {}
     await _clearSession();
     _currentUser = null;
     _authController.add(null);
   }
 
-  /// Profil guncelle
+  /// Profil guncelle (RPC ile; session kalici kaydedilir)
   Future<UserModel> updateProfile({
     String? fullName,
     String? phone,
@@ -180,19 +255,19 @@ class AuthService {
     if (_currentUser == null) throw Exception('Oturum açık değil');
 
     try {
-      await SupabaseConfig.client
-          .from('users')
-          .update({
-            if (fullName != null) 'full_name': fullName.trim(),
-            if (phone != null) 'phone': phone.trim(),
-          })
-          .eq('id', _currentUser!.id);
-
-      _currentUser = _currentUser!.copyWith(
-        fullName: fullName ?? _currentUser!.fullName,
-        phone: phone ?? _currentUser!.phone,
+      final response = await SupabaseConfig.client.rpc(
+        'update_user_profile',
+        params: {
+          'p_user_id': _currentUser!.id,
+          'p_full_name': fullName?.trim(),
+          'p_phone': phone?.trim(),
+        },
       );
 
+      if (response == null) throw Exception('Profil guncellenemedi');
+
+      _currentUser = UserModel.fromJson(response as Map<String, dynamic>);
+      await _saveSession(_currentUser!);
       _authController.add(_currentUser);
       return _currentUser!;
     } catch (e) {
@@ -200,15 +275,23 @@ class AuthService {
     }
   }
 
-  /// Sifre sifirlama istegi
+  /// Sifre sifirlama istegi - Supabase Auth resetPasswordForEmail
+  /// E-posta gonderimi Supabase tarafindan yapilir. Kullanici auth.users'da kayitli olmali.
+  /// Supabase Dashboard: Authentication > URL Configuration > Redirect URLs'e uygulama deep link ekleyin (ornek: binelim://auth/callback)
   Future<void> requestPasswordReset(String email) async {
     if (email.isEmpty || !email.contains('@')) {
       throw Exception('Geçerli bir e-posta adresi giriniz');
     }
 
-    // Not: Bu ozellik icin Supabase Auth veya ozel bir email servisi gerekli
-    // Simdilik sadece basarili mesaji donuyoruz
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      await SupabaseConfig.client.auth.resetPasswordForEmail(
+        email.trim().toLowerCase(),
+        redirectTo: 'binelim://auth/callback',
+      );
+    } catch (e) {
+      debugPrint('requestPasswordReset hata: $e');
+      rethrow;
+    }
   }
 
   /// Kullanici bilgilerini yeniden yukle

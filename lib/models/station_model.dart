@@ -38,15 +38,16 @@ class StationModel {
       address: json['address'] as String?,
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
-      totalSlots: json['total_slots'] as int,
-      iotDeviceId: json['iot_device_id'] as String,
+      totalSlots: (json['total_slots'] as num?)?.toInt() ?? 0,
+      iotDeviceId: json['iot_device_id'] as String? ?? '',
       iotStatus: json['iot_status'] as String? ?? 'offline',
       lastHeartbeat: json['last_heartbeat'] != null
-          ? DateTime.parse(json['last_heartbeat'] as String)
+          ? DateTime.tryParse(json['last_heartbeat'].toString())
           : null,
       createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'] as String)
+          ? DateTime.tryParse(json['created_at'].toString())
           : null,
+      availableBikes: (json['available_bikes'] as num?)?.toInt() ?? 0,
     );
   }
 

@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../services/balance_service.dart';
 import '../auth/login_screen.dart';
 import '../rental/rental_history_screen.dart';
+import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
@@ -153,7 +154,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            user?.fullName ?? 'Kullanici',
+                            user?.fullName ?? 'Kullanıcı',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w600,
@@ -251,24 +252,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               _buildMenuItem(
                 icon: Icons.person_outline,
-                title: 'Profil Duzenle',
+                title: 'Profil Düzenle',
                 subtitle: 'Ad, telefon bilgilerini güncelle',
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text('Profil duzenleme yaklasimda'),
-                      backgroundColor: AppTheme.primaryGreen,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10)),
+                onTap: () async {
+                  final updated = await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => const EditProfileScreen(),
                     ),
                   );
+                  if (updated == true && mounted) setState(() {});
                 },
               ),
               _buildMenuItem(
                 icon: Icons.notifications_outlined,
                 title: 'Bildirimler',
-                subtitle: 'Bildirim tercihlerini yonet',
+                subtitle: 'Bildirim tercihlerini yönet',
                 onTap: () {},
               ),
               _buildMenuItem(

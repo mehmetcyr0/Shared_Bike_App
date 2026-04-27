@@ -13,6 +13,18 @@ Bu proje bir **bitirme projesi**dir ve **geliştirilmeye devam etmektedir**.
 
 Mobil uygulama şu an **Supabase** (auth, PostgreSQL, RPC) ile çalışmaktadır; admin paneli, IoT katmanı ve backend geliştirmeleriyle bütünleşik bir yapı hedeflenmektedir.
 
+### Supabase Auth (Kayıt + Şifre Sıfırlama)
+
+Kayıt ve "Şifremi unuttum" e-postasının çalışması için:
+
+1. **Supabase Dashboard** → **Authentication** → **Providers** → **Email**: "Enable Email signup" açık olsun.
+2. **Trigger'ı çalıştırın**: **SQL Editor** → `lib/database/02_functions.sql` içindeki `handle_new_auth_user` fonksiyonu ve `on_auth_user_created` trigger'ını (en üstteki blok) tek sefer çalıştırın. Böylece `auth.users`'a eklenen her kullanıcı otomatik olarak `public.users`'a da eklenir.
+3. **Redirect URL** (şifre sıfırlama): **Authentication** → **URL Configuration** → **Redirect URLs** listesine `binelim://auth/callback` ekleyin.
+
+Yeni kayıtlar hem Authentication sayfasında hem `public.users` tablosunda görünür; şifre sıfırlama e-postası gönderilir. Eski yalnızca `public.users`'a eklenen hesaplar için "Şifremi unuttum" e-postası gelmez (giriş yapıp kullanmaya devam edebilirler).
+
+**Şifre sıfırlama (mobil):** E-postadaki link uygulamayı deep link ile açar; kullanıcı uygulama içinde yeni şifresini girer. Akış ve gerekçe: `docs/supabase_deeplink_password_reset.md`.
+
 ## Teknolojiler
 
 - **Flutter** — Mobil uygulama

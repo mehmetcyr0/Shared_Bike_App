@@ -29,16 +29,17 @@ class _StationListScreenState extends State<StationListScreen> {
     super.dispose();
   }
 
-  Future<void> _loadStations() async {
+  Future<void> _loadStations({bool forceRefresh = false}) async {
     try {
-      final stations = await StationService().getAllStations();
+      final stations = await StationService().getAllStations(forceRefresh: forceRefresh);
+      if (!mounted) return;
       setState(() {
         _stations = stations;
         _filtered = stations;
         _isLoading = false;
       });
     } catch (e) {
-      setState(() => _isLoading = false);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -134,7 +135,7 @@ class _StationListScreenState extends State<StationListScreen> {
                   : _filtered.isEmpty
                       ? _buildEmptyState()
                       : RefreshIndicator(
-                          onRefresh: _loadStations,
+                          onRefresh: () => _loadStations(forceRefresh: true),
                           color: AppTheme.primaryGreen,
                           child: ListView.builder(
                             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),

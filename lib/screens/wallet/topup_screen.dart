@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../theme/app_theme.dart';
-import '../../services/balance_service.dart';
-import '../../services/auth_service.dart';
 import '../../services/app_config_service.dart';
+import '../../config/supabase_config.dart';
+import '../../services/topup_request_service.dart';
+
+String _genRef() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  final ms = DateTime.now().millisecondsSinceEpoch;
+  var x = ms;
+  final buf = StringBuffer('BNL-');
+  for (var i = 0; i < 6; i++) {
+    x = (x * 1103515245 + 12345) & 0x7fffffff;
+    buf.write(chars[x % chars.length]);
+  }
+  return buf.toString();
+}
 
 class TopUpScreen extends StatefulWidget {
   const TopUpScreen({super.key});
@@ -15,9 +28,13 @@ class _TopUpScreenState extends State<TopUpScreen> {
   double? _selectedAmount;
   bool _isLoading = false;
   final _customController = TextEditingController();
+  final _bankController = TextEditingController();
+  final _noteController = TextEditingController();
   double _minTopUp = 10;
   double _maxTopUp = 500;
   List<double> _quickAmounts = [25, 50, 100, 150, 200, 500];
+  late final String _referenceCode = _genRef();
+  AppSettings? _settings;
 
   @override
   void initState() {
@@ -26,9 +43,10 @@ class _TopUpScreenState extends State<TopUpScreen> {
   }
 
   Future<void> _loadLimits() async {
-    final settings = await AppConfigService().getSettings();
+    final settings = await AppConfigService().getSettings(forceRefresh: true);
     if (mounted) {
       setState(() {
+        _settings = settings;
         _minTopUp = settings.minTopUp;
         _maxTopUp = settings.maxTopUp;
         _quickAmounts = _buildQuickAmounts(settings.minTopUp, settings.maxTopUp);
@@ -49,6 +67,8 @@ class _TopUpScreenState extends State<TopUpScreen> {
   @override
   void dispose() {
     _customController.dispose();
+    _bankController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -71,10 +91,18 @@ class _TopUpScreenState extends State<TopUpScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final user = AuthService().currentUser;
-      if (user == null) throw Exception('Oturum açık değil');
+      final authUser = SupabaseConfig.client.auth.currentUser;
+      if (authUser == null) {
+        throw Exception('Oturum gerekli. Lütfen tekrar giriş yapın.');
+      }
 
-      final newBalance = await BalanceService().topUp(user.id, amount);
+      await TopupRequestService().createRequest(
+        userId: authUser.id,
+        amount: amount,
+        referenceCode: _referenceCode,
+        bankName: _bankController.text,
+        note: _noteController.text,
+      );
 
       if (!mounted) return;
 
@@ -103,7 +131,7 @@ class _TopUpScreenState extends State<TopUpScreen> {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Bakiye Yüklendi!',
+                'Talep Oluşturuldu',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -112,19 +140,57 @@ class _TopUpScreenState extends State<TopUpScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                '+${amount.toStringAsFixed(2)} TL',
+                '${amount.toStringAsFixed(2)} TL',
                 style: const TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.successGreen,
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                'Yeni bakiye: ${newBalance.toStringAsFixed(2)} TL',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: AppTheme.textSecondary,
+              const SizedBox(height: 10),
+              const Text(
+                'Ödemeyi IBAN’a yaptıktan sonra, açıklama kısmına referansı yazın.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppTheme.backgroundGrey,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _referenceCode,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 0.5,
+                          color: AppTheme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () async {
+                        await Clipboard.setData(
+                            ClipboardData(text: _referenceCode));
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Referans kopyalandı'),
+                              behavior: SnackBarBehavior.floating,
+                            ),
+                          );
+                        }
+                      },
+                      child: const Text('Kopyala'),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 20),
@@ -171,6 +237,41 @@ class _TopUpScreenState extends State<TopUpScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.grey.shade200),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'IBAN ile Ödeme',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _kv('Alıcı',
+                      _settings?.topupRecipientName ?? SupabaseConfig.topupRecipientName),
+                  _kv('Banka',
+                      _settings?.topupBankName ?? SupabaseConfig.topupBankName),
+                  _kv('IBAN', _settings?.topupIban ?? SupabaseConfig.topupIban,
+                      copy: true),
+                  _kv('Referans', _referenceCode, copy: true),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Ödemeyi yaptıktan sonra aşağıdan talep oluşturun. Talep admin onayı ile bakiyenize yansır.',
+                    style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
             const Text(
               'Tutar Secin',
               style: TextStyle(
@@ -263,63 +364,33 @@ class _TopUpScreenState extends State<TopUpScreen> {
                 suffixText: 'TL',
               ),
             ),
-            const SizedBox(height: 32),
-
-            // Odeme yontemi (mock)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppTheme.infoBlueDark.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.credit_card,
-                      color: AppTheme.infoBlueDark,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Kredi / Banka Karti',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: AppTheme.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          '**** **** **** 4242',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.check_circle,
-                    color: AppTheme.primaryGreen,
-                    size: 22,
-                  ),
-                ],
+            const SizedBox(height: 18),
+            const Text(
+              'Talep Bilgileri',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _bankController,
+              decoration: const InputDecoration(
+                hintText: 'Banka adı (opsiyonel)',
+                prefixIcon: Icon(Icons.account_balance_outlined, size: 20),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _noteController,
+              maxLines: 3,
+              decoration: const InputDecoration(
+                hintText: 'Not / işlem açıklaması (opsiyonel)',
+                prefixIcon: Icon(Icons.notes_outlined, size: 20),
+              ),
+            ),
+            const SizedBox(height: 22),
 
             // Yukle butonu
             ElevatedButton(
@@ -336,13 +407,58 @@ class _TopUpScreenState extends State<TopUpScreen> {
                     )
                   : Text(
                       _selectedAmount != null
-                          ? '${_selectedAmount!.toInt()} TL Yükle'
-                          : 'Bakiye Yükle',
+                          ? '${_selectedAmount!.toInt()} TL Talep Oluştur'
+                          : 'Talep Oluştur',
                       style: const TextStyle(fontSize: 16),
                     ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _kv(String k, String v, {bool copy = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 74,
+            child: Text(
+              k,
+              style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: SelectableText(
+              v,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+          ),
+          if (copy)
+            IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+              icon: const Icon(Icons.copy, size: 18),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: v));
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('$k kopyalandı'),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+            ),
+        ],
       ),
     );
   }

@@ -17,20 +17,94 @@ class BikeModel {
     this.createdAt,
   });
 
-  bool get isAvailable => isActive && !isReserved && stationId != null;
+  /// Kiralanabilir (aktif ve rezerve degil). Istasyon ekraninda liste icin kullanilir.
+  bool get isRentable => isActive && !isReserved;
+
+  /// QR / genel: istasyonda oldugunu DB'de station_id ile biliyorsak.
+  bool get isAvailable => isRentable && stationId != null;
 
   bool get isInUse => isActive && stationId == null;
 
-  factory BikeModel.fromJson(Map<String, dynamic> json) {
+  /// RPC veya tabloda station_id bos geldiyse, liste/detay baglaminda doldur.
+  BikeModel withStationContext(String stationId) {
+    if (this.stationId != null && this.stationId == stationId) return this;
+    if (this.stationId != null) return this;
+    return copyWith(stationId: stationId);
+  }
+
+  BikeModel copyWith({
+    String? id,
+    String? qrCode,
+    String? stationId,
+    int? slotNumber,
+    bool? isActive,
+    bool? isReserved,
+    DateTime? createdAt,
+  }) {
     return BikeModel(
-      id: json['id'] as String,
-      qrCode: json['qr_code'] as String,
-      stationId: json['station_id'] as String?,
-      slotNumber: json['slot_number'] as int?,
-      isActive: json['is_active'] as bool? ?? true,
-      isReserved: json['is_reserved'] as bool? ?? false,
+      id: id ?? this.id,
+      qrCode: qrCode ?? this.qrCode,
+      stationId: stationId ?? this.stationId,
+      slotNumber: slotNumber ?? this.slotNumber,
+      isActive: isActive ?? this.isActive,
+      isReserved: isReserved ?? this.isReserved,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  static bool _parseBool(dynamic value, {bool defaultValue = false}) {
+    if (value == null) return defaultValue;
+    if (value is bool) return value;
+    if (value is num) return value != 0;
+    if (value is String) {
+      final normalized = value.trim().toLowerCase();
+      return normalized == 'true' || normalized == '1' || normalized == 't';
+    }
+    return defaultValue;
+  }
+
+  static int? _parseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is num) return value.toInt();
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
+  static String? _parseOptionalString(dynamic value) {
+    if (value == null) return null;
+    final s = value.toString().trim();
+    return s.isEmpty ? null : s;
+  }
+
+  factory BikeModel.fromJson(Map<String, dynamic> json) {
+    final qrValue = json['qr_code'] ?? json['qrCode'];
+    if (qrValue == null) {
+      throw Exception('Bisiklet verisinde qr_code bulunamadi');
+    }
+
+    final idRaw = json['id'];
+    final idStr = idRaw?.toString();
+    if (idStr == null || idStr.isEmpty) {
+      throw Exception('Bisiklet verisinde id bulunamadi');
+    }
+
+    return BikeModel(
+      id: idStr,
+      qrCode: qrValue.toString(),
+      stationId: _parseOptionalString(
+        json['station_id'] ??
+            json['stationId'] ??
+            json['current_station_id'] ??
+            json['currentStationId'] ??
+            json['parked_station_id'] ??
+            json['dock_station_id'],
+      ),
+      slotNumber: _parseInt(json['slot_number'] ?? json['slotNumber']),
+      isActive: _parseBool(json['is_active'] ?? json['isActive'], defaultValue: true),
+      isReserved: _parseBool(json['is_reserved'] ?? json['isReserved']),
       createdAt: json['created_at'] != null
-          ? DateTime.parse(json['created_at'] as String)
+          ? DateTime.tryParse(json['created_at'].toString())
           : null,
     );
   }

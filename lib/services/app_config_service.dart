@@ -11,6 +11,9 @@ class AppConfigService {
   double? _minTopUp;
   double? _maxTopUp;
   double? _minRentalBalance;
+  String? _topupRecipientName;
+  String? _topupBankName;
+  String? _topupIban;
   DateTime? _lastFetch;
   static const _cacheDuration = Duration(minutes: 5);
 
@@ -26,6 +29,9 @@ class AppConfigService {
         minTopUp: _minTopUp!,
         maxTopUp: _maxTopUp!,
         minRentalBalance: _minRentalBalance!,
+        topupRecipientName: _topupRecipientName,
+        topupBankName: _topupBankName,
+        topupIban: _topupIban,
       );
     }
 
@@ -42,6 +48,9 @@ class AppConfigService {
       _maxTopUp = (map['max_topup'] as num?)?.toDouble() ?? 500.0;
       _minRentalBalance =
           (map['min_rental_balance'] as num?)?.toDouble() ?? 5.0;
+      _topupRecipientName = map['topup_recipient_name'] as String?;
+      _topupBankName = map['topup_bank_name'] as String?;
+      _topupIban = map['topup_iban'] as String?;
       _lastFetch = DateTime.now();
 
       return AppSettings(
@@ -49,6 +58,9 @@ class AppConfigService {
         minTopUp: _minTopUp!,
         maxTopUp: _maxTopUp!,
         minRentalBalance: _minRentalBalance!,
+        topupRecipientName: _topupRecipientName,
+        topupBankName: _topupBankName,
+        topupIban: _topupIban,
       );
     } catch (_) {
       return _fallback();
@@ -61,6 +73,9 @@ class AppConfigService {
       minTopUp: SupabaseConfig.minTopUp,
       maxTopUp: SupabaseConfig.maxTopUp,
       minRentalBalance: SupabaseConfig.minRentalBalance,
+      topupRecipientName: SupabaseConfig.topupRecipientName,
+      topupBankName: SupabaseConfig.topupBankName,
+      topupIban: SupabaseConfig.topupIban,
     );
   }
 
@@ -70,6 +85,9 @@ class AppConfigService {
     _minTopUp = null;
     _maxTopUp = null;
     _minRentalBalance = null;
+    _topupRecipientName = null;
+    _topupBankName = null;
+    _topupIban = null;
     _lastFetch = null;
   }
 }
@@ -81,10 +99,16 @@ class AppSettings {
     required this.minTopUp,
     required this.maxTopUp,
     required this.minRentalBalance,
+    this.topupRecipientName,
+    this.topupBankName,
+    this.topupIban,
   });
 
   final double pricePerMinute;
   final double minTopUp;
   final double maxTopUp;
   final double minRentalBalance;
+  final String? topupRecipientName;
+  final String? topupBankName;
+  final String? topupIban;
 }

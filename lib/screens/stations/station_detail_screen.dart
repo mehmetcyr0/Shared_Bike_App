@@ -19,24 +19,50 @@ class StationDetailScreen extends StatefulWidget {
 class _StationDetailScreenState extends State<StationDetailScreen> {
   List<BikeModel> _bikes = [];
   bool _isLoading = true;
+  String? _bikesLoadError;
+  late StationModel _station;
 
   @override
   void initState() {
     super.initState();
-    _loadBikes();
+    _station = widget.station;
+    _loadData();
   }
 
-  Future<void> _loadBikes() async {
+  Future<void> _loadData() async {
+    setState(() {
+      _isLoading = true;
+      _bikesLoadError = null;
+    });
+
+    final stationService = StationService();
+
+    // Istasyon: RLS yuzunden `stations` tablosu reddedilebilir; servis RPC'ye duser.
+    // Yine de hata olursa mevcut [widget.station] ile devam et.
+    StationModel? updatedStation;
     try {
-      final bikes =
-          await StationService().getBikesAtStation(widget.station.id);
-      setState(() {
-        _bikes = bikes;
-        _isLoading = false;
-      });
-    } catch (e) {
-      setState(() => _isLoading = false);
+      updatedStation = await stationService.getStation(widget.station.id, forceRefresh: true);
+    } catch (_) {
+      updatedStation = null;
     }
+
+    List<BikeModel> bikes = [];
+    Object? bikeErr;
+    try {
+      bikes = await stationService.getBikesAtStation(widget.station.id);
+    } catch (e) {
+      bikeErr = e;
+    }
+
+    if (!mounted) return;
+    setState(() {
+      if (updatedStation != null) _station = updatedStation;
+      _bikes = bikes;
+      _bikesLoadError = bikeErr != null
+          ? bikeErr.toString().replaceFirst('Exception: ', '')
+          : null;
+      _isLoading = false;
+    });
   }
 
   Future<void> _startRental(BikeModel bike) async {
@@ -182,7 +208,7 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final station = widget.station;
+    final station = _station;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundGrey,
@@ -193,8 +219,12 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
+      body: RefreshIndicator(
+        onRefresh: _loadData,
+        color: AppTheme.primaryGreen,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Istasyon bilgi karti
@@ -352,6 +382,58 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
               ),
             ),
 
+            if (_bikesLoadError != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Material(
+                  color: AppTheme.errorRed.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.error_outline, color: AppTheme.errorRed, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _bikesLoadError!,
+                            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else if (!_isLoading &&
+                _bikes.isEmpty &&
+                station.availableBikes > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Material(
+                  color: AppTheme.accentAmber.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                  child: const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline, color: AppTheme.accentAmber, size: 20),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'İstasyon sayısı müsait bisiklet gösteriyor, '
+                            'liste boş geliyorsa veritabanında bisiklet–istasyon eşlemesi veya uygulama izinleri (RLS) kontrol edilmeli.',
+                            style: TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
             // Bisiklet listesi
             if (_isLoading)
               const Center(
@@ -390,6 +472,7 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
                 },
               ),
           ],
+        ),
         ),
       ),
     );
@@ -479,7 +562,7 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: bike.isAvailable ? () => _startRental(bike) : null,
+            onPressed: bike.isRentable ? () => _startRental(bike) : null,
             style: ElevatedButton.styleFrom(
               minimumSize: const Size(80, 38),
               padding: const EdgeInsets.symmetric(horizontal: 16),
