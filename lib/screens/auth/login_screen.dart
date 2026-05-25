@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../services/auth_service.dart';
+import '../../services/rental_service.dart';
 import '../home/home_screen.dart';
 import 'register_screen.dart';
 
@@ -35,6 +36,8 @@ class _LoginScreenState extends State<LoginScreen> {
         _emailController.text.trim(),
         _passwordController.text,
       );
+
+      await RentalService().hydrateActiveRentalFromServer();
 
       if (!mounted) return;
 

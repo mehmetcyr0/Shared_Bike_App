@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'auth/login_screen.dart';
 import 'home/home_screen.dart';
 import '../services/auth_service.dart';
+import '../services/rental_service.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -39,10 +40,14 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Future<void> _navigateAfterDelay() async {
-    await Future.delayed(const Duration(seconds: 2));
+    final user = AuthService().currentUser;
+    final delay = Future<void>.delayed(const Duration(seconds: 2));
+    final hydrate = user != null
+        ? RentalService().hydrateActiveRentalFromServer()
+        : Future<void>.value();
+    await Future.wait<void>([delay, hydrate]);
     if (!mounted) return;
 
-    // Oturum main()'de SharedPreferences'dan zaten yuklendi
     final isLoggedIn = AuthService().isLoggedIn;
     final destination = isLoggedIn ? const HomeScreen() : const LoginScreen();
 

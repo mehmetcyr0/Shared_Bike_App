@@ -4,6 +4,7 @@ import '../../theme/app_theme.dart';
 import '../../config/supabase_config.dart';
 import '../home/home_screen.dart';
 import '../../services/auth_service.dart';
+import '../../services/rental_service.dart';
 
 /// E-posta linkinden (deep link) acildiginda gosterilir; kullanici yeni sifresini girer,
 /// updateUser ile Supabase Auth'ta sifre guncellenir, sonra public.users ile oturum senkronize edilir.
@@ -47,6 +48,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           await AuthService().setUserFromAuthJson(response as Map<String, dynamic>);
         }
       } catch (_) {}
+
+      await RentalService().hydrateActiveRentalFromServer();
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

@@ -13,7 +13,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="tr">
+    <html lang="tr" className="scroll-smooth">
       <body className={`${inter.className} min-h-screen antialiased bg-[var(--background)]`}>
         {children}
       </body>

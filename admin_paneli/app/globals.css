@@ -30,6 +30,16 @@
 
 * { box-sizing: border-box; }
 
+html {
+  scroll-padding-top: 5rem;
+}
+
+@media (min-width: 640px) {
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+}
+
 body {
   color: var(--foreground);
   background: var(--background);

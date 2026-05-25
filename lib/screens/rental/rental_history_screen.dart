@@ -4,6 +4,7 @@ import '../../theme/app_theme.dart';
 import '../../models/rental_model.dart';
 import '../../services/rental_service.dart';
 import '../../services/auth_service.dart';
+import 'rental_route_detail_screen.dart';
 
 class RentalHistoryScreen extends StatefulWidget {
   const RentalHistoryScreen({super.key});
@@ -94,7 +95,20 @@ class _RentalHistoryScreenState extends State<RentalHistoryScreen> {
   Widget _buildRentalCard(RentalModel rental) {
     final dateFormat = DateFormat('dd MMM yyyy, HH:mm', 'tr_TR');
 
-    return Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: rental.isCompleted
+            ? () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => RentalRouteDetailScreen(rental: rental),
+                  ),
+                );
+              }
+            : null,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -210,24 +224,42 @@ class _RentalHistoryScreenState extends State<RentalHistoryScreen> {
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppTheme.primaryGreen.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  rental.durationFormatted,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.primaryGreen,
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryGreen.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      rental.durationFormatted,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.primaryGreen,
+                      ),
+                    ),
                   ),
-                ),
+                  if (rental.distanceMeters != null && rental.distanceMeters! > 0) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      rental.distanceFormatted,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.textSecondary,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
         ],
+      ),
+        ),
       ),
     );
   }

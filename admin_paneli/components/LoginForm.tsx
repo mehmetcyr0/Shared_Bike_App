@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
-import { LottieAnimation } from "@/components/LottieAnimation";
 
 export function LoginForm({ error: initialError }: { error?: string }) {
   const router = useRouter();
@@ -46,9 +45,8 @@ export function LoginForm({ error: initialError }: { error?: string }) {
         className="hidden lg:flex lg:w-1/2 flex-col items-center justify-center"
         style={{ background: "linear-gradient(160deg, #1B5E20 0%, #2E7D32 55%, #388E3C 100%)" }}
       >
-        {/* Animasyon — doğal oranı 1242:184, panelin tam genişliğine yayılıyor */}
-        <div className="w-full px-4" style={{ aspectRatio: "1242/184" }}>
-          <LottieAnimation src="/splashbike.json" className="w-full h-full" />
+        <div className="relative h-44 w-full max-w-lg px-4 sm:h-52">
+          <Image src="/bisikletli.png" alt="" fill className="object-contain" sizes="(max-width: 1024px) 0px, 512px" />
         </div>
         <div className="text-center text-white px-8 mt-6">
           <h2 className="text-4xl font-extrabold tracking-wide drop-shadow">Binelim</h2>

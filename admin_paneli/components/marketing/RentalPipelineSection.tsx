@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LottieAnimation } from "@/components/LottieAnimation";
 import { BikeIllustration } from "@/components/marketing/BikeIllustration";
 
 const stages = [
@@ -146,31 +145,12 @@ export function RentalPipelineSection({ reduce }: { reduce: boolean }) {
           }}
         >
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300/80 sm:text-xs">Uygulama mantığı</p>
-          <h2 className="mt-2 text-[clamp(1.35rem,4vw+0.6rem,2.5rem)] font-extrabold leading-tight tracking-tight text-white">
-            Haritadan bisiklete, bisikletten güvenli iadeye
+          <h2 className="mt-3 text-balance text-[clamp(1.45rem,4vw+0.6rem,2.65rem)] font-extrabold leading-tight tracking-tight text-white">
+            Haritadan bisiklete, güvenli iadeye
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-white/50 sm:mt-4 sm:text-base">
-            Keşfet → seç → doğrula → sür → öde ve kapat. Aşağıdaki hat uygulamadaki karşılığı özetler.
+          <p className="mt-4 text-base leading-relaxed text-white/50 sm:text-lg">
+            Keşfet → seç → doğrula → sür → öde → kapat. Aşağıdaki dört aşama, bu akışın uygulamadaki karşılığını özetler.
           </p>
-        </motion.div>
-
-        <motion.div
-          className="relative mx-auto mt-10 max-w-3xl overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r from-zinc-900/90 via-zinc-900 to-zinc-950 px-3 py-5 sm:mt-14 sm:rounded-3xl sm:px-8 sm:py-6"
-          initial={reduce ? false : { opacity: 0, scale: 0.98 }}
-          whileInView={reduce ? {} : { opacity: 1, scale: 1 }}
-          viewport={{ once: true, margin: "-32px" }}
-          transition={{ type: "spring", stiffness: 180, damping: 22 }}
-        >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_25%_0%,rgba(16,185,129,0.14),transparent_55%),radial-gradient(ellipse_at_90%_100%,rgba(45,212,191,0.1),transparent_45%)]" />
-          <div className="relative flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-left">
-            <div className="max-w-md px-1">
-              <h3 className="text-base font-semibold text-zinc-100 sm:text-lg">Hareket hissi</h3>
-              <p className="mt-1 text-xs text-zinc-500 sm:text-sm">Lottie animasyonu giriş ekranıyla uyumludur.</p>
-            </div>
-            <div className="w-full max-w-[240px] sm:max-w-[300px] lg:max-w-[320px]" style={{ aspectRatio: "1242/184" }}>
-              <LottieAnimation src="/splashbike.json" className="h-full w-full" speed={0.55} loopDelay={400} />
-            </div>
-          </div>
         </motion.div>
 
         <div className="relative mt-12 hidden lg:block">

@@ -369,16 +369,21 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
               ),
             ),
 
-            // Bisikletler basligi
+            // Bisikletler basligi (+ slot cakismasi uyarisi)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-              child: Text(
-                'Müsait Bisikletler (${_bikes.length})',
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textPrimary,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Müsait Bisikletler (${_bikes.length})',
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
 
@@ -478,6 +483,17 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
     );
   }
 
+
+  String _bikeSlotLine(BikeModel bike) {
+    final n = bike.slotNumber;
+    if (n == null) return 'Slot atanmamis';
+    final same = _bikes.where((b) => b.slotNumber == n).length;
+    if (same > 1) {
+      return 'Slot #$n · $same bisiklet (cakisma — veritabaninda duzeltin)';
+    }
+    return 'Slot #$n';
+  }
+
   Widget _buildStatBox(
       String value, String label, IconData icon, Color color) {
     return Expanded(
@@ -552,7 +568,7 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Slot #${bike.slotNumber}',
+                  _bikeSlotLine(bike),
                   style: const TextStyle(
                     fontSize: 12,
                     color: AppTheme.textSecondary,

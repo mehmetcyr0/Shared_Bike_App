@@ -8,6 +8,9 @@ class RentalModel {
   final DateTime? endTime;
   final String status; // active, completed, cancelled
   final double? totalPrice;
+  final double? distanceMeters;
+  final String trackStatus;
+  final String? routePolyline;
 
   // Iliskisel veriler (join sonucu)
   final String? stationStartName;
@@ -24,6 +27,9 @@ class RentalModel {
     this.endTime,
     this.status = 'active',
     this.totalPrice,
+    this.distanceMeters,
+    this.trackStatus = 'none',
+    this.routePolyline,
     this.stationStartName,
     this.stationEndName,
     this.bikeQrCode,
@@ -31,6 +37,14 @@ class RentalModel {
 
   bool get isActive => status == 'active';
   bool get isCompleted => status == 'completed';
+  bool get hasTrack => trackStatus == 'completed' && (distanceMeters ?? 0) > 0;
+
+  String get distanceFormatted {
+    final m = distanceMeters;
+    if (m == null || m <= 0) return '—';
+    if (m < 1000) return '${m.round()} m';
+    return '${(m / 1000).toStringAsFixed(2)} km';
+  }
 
   Duration get duration {
     final end = endTime ?? DateTime.now();
@@ -45,6 +59,35 @@ class RentalModel {
       return '${hours}sa ${minutes}dk';
     }
     return '${minutes}dk';
+  }
+
+  RentalModel copyWith({
+    double? distanceMeters,
+    String? trackStatus,
+    String? routePolyline,
+    DateTime? endTime,
+    String? status,
+    double? totalPrice,
+    String? stationEndId,
+    String? stationEndName,
+  }) {
+    return RentalModel(
+      id: id,
+      userId: userId,
+      bikeId: bikeId,
+      stationStartId: stationStartId,
+      stationEndId: stationEndId ?? this.stationEndId,
+      startTime: startTime,
+      endTime: endTime ?? this.endTime,
+      status: status ?? this.status,
+      totalPrice: totalPrice ?? this.totalPrice,
+      distanceMeters: distanceMeters ?? this.distanceMeters,
+      trackStatus: trackStatus ?? this.trackStatus,
+      routePolyline: routePolyline ?? this.routePolyline,
+      stationStartName: stationStartName,
+      stationEndName: stationEndName ?? this.stationEndName,
+      bikeQrCode: bikeQrCode,
+    );
   }
 
   factory RentalModel.fromJson(Map<String, dynamic> json) {
@@ -62,6 +105,11 @@ class RentalModel {
       totalPrice: json['total_price'] != null
           ? (json['total_price'] as num).toDouble()
           : null,
+      distanceMeters: json['distance_meters'] != null
+          ? (json['distance_meters'] as num).toDouble()
+          : null,
+      trackStatus: json['track_status'] as String? ?? 'none',
+      routePolyline: json['route_polyline'] as String?,
     );
   }
 
@@ -76,6 +124,9 @@ class RentalModel {
       'end_time': endTime?.toIso8601String(),
       'status': status,
       'total_price': totalPrice,
+      'distance_meters': distanceMeters,
+      'track_status': trackStatus,
+      'route_polyline': routePolyline,
     };
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 import '../../services/auth_service.dart';
+import '../../services/rental_service.dart';
 import '../home/home_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -45,6 +46,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ? _phoneController.text.trim()
             : null,
       );
+
+      await RentalService().hydrateActiveRentalFromServer();
 
       if (!mounted) return;
 

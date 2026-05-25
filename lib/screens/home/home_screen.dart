@@ -6,6 +6,7 @@ import '../rental/qr_scan_screen.dart';
 import '../wallet/wallet_screen.dart';
 import '../profile/profile_screen.dart';
 import '../../services/rental_service.dart';
+import '../../services/auth_service.dart';
 import '../rental/active_rental_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -19,6 +20,19 @@ class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
   static const int _profileIndex = 4;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _prefetchActiveRental());
+  }
+
+  Future<void> _prefetchActiveRental() async {
+    final user = AuthService().currentUser;
+    if (user == null) return;
+    await RentalService().hydrateActiveRentalFromServer();
+    if (mounted) setState(() {});
+  }
 
   List<Widget> get _screens => [
         const MapScreen(),
@@ -39,7 +53,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openQrScanner() async {
-    // Oncelikle aktif kiralama var mi kontrol et
+    final user = AuthService().currentUser;
+    if (user != null && RentalService().activeRental == null) {
+      await RentalService().hydrateActiveRentalFromServer();
+    }
+    if (!mounted) return;
+
     final rental = RentalService().activeRental;
     if (rental != null) {
       Navigator.of(context).push(

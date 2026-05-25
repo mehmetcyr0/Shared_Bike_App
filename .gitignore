@@ -49,5 +49,4 @@ app.*.map.json
 /android/app/release
 
 
-/lib/database/
 /lib/config/supabase_config.dart

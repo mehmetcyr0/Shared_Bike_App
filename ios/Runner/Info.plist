@@ -44,7 +44,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Binelim bisiklet QR kodunu taramak icin kameraya erisim gerektirir.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Binelim haritada konumunuzu gostermek icin konum erisimi gerektirir.</string>
+	<string>Binelim, kiralama sirasinda surus rotanizi ve katedilen mesafeyi kaydetmek ile haritada konumunuzu gostermek icin konum erisimi gerektirir.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

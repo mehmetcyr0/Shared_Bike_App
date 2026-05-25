@@ -1,5 +1,10 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/rental_model.dart';
 import '../config/supabase_config.dart';
+import 'auth_service.dart';
+import 'ride_tracking_service.dart';
+import 'station_lock_service.dart';
 
 /// Kiralama servisi - Gercek Supabase RPC implementasyonu
 class RentalService {
@@ -30,6 +35,40 @@ class RentalService {
       );
       final r = response as Map<String, dynamic>;
       _activeRental = _rentalFromRpcJson(r, stationName: stationName, bikeQrCode: bikeQrCode);
+
+      try {
+        await StationLockService().queueUnlockForStation(stationId);
+      } catch (e) {
+        final rentalId = _activeRental!.id;
+        _activeRental = null;
+        Object? cancelErr;
+        try {
+          await SupabaseConfig.client.rpc(
+            'cancel_rental',
+            params: {'p_rental_id': rentalId},
+          );
+        } catch (ce) {
+          cancelErr = ce;
+        }
+        if (cancelErr != null) {
+          throw Exception(
+            'İstasyon kilidi kuyruğa alınamadı. Kiralama veritabanında kaldı; '
+            'destek ile iptal isteyin veya uygulamadan bitirmeyi deneyin. '
+            'Kuyruk hatası: $e | İptal: $cancelErr',
+          );
+        }
+        throw Exception(
+          'İstasyon kilidi kuyruğa alınamadı; kiralama iptal edildi. '
+          'Supabase: station_queue_unlock, station_unlock_pending, RLS/yetki. $e',
+        );
+      }
+
+      try {
+        await RideTrackingService().start(rentalId: _activeRental!.id);
+      } catch (e) {
+        debugPrint('[RentalService] Surus takibi baslatilamadi: $e');
+      }
+
       return _activeRental!;
     } catch (e) {
       if (e.toString().contains('Zaten aktif') ||
@@ -57,6 +96,11 @@ class RentalService {
       endTime: r['end_time'] != null ? DateTime.parse(r['end_time'] as String) : null,
       status: r['status'] as String? ?? 'active',
       totalPrice: r['total_price'] != null ? (r['total_price'] as num).toDouble() : null,
+      distanceMeters: r['distance_meters'] != null
+          ? (r['distance_meters'] as num).toDouble()
+          : null,
+      trackStatus: r['track_status'] as String? ?? 'none',
+      routePolyline: r['route_polyline'] as String?,
       stationStartName: r['station_start_name'] as String? ?? stationName,
       stationEndName: r['station_end_name'] as String? ?? stationEndName,
       bikeQrCode: r['bike_qr_code'] as String? ?? bikeQrCode,
@@ -74,10 +118,22 @@ class RentalService {
     }
 
     try {
+      final stationStartId = _activeRental!.stationStartId;
+      final rentalId = _activeRental!.id;
+      final userId = _activeRental!.userId;
+      final bikeQr = _activeRental!.bikeQrCode;
+
+      final trackedDistance = RideTrackingService().distanceMeters;
+      try {
+        await RideTrackingService().finalizeAndClear();
+      } catch (e) {
+        debugPrint('[RentalService] Surus takibi sonlandirilamadi: $e');
+      }
+
       final result = await SupabaseConfig.client.rpc(
         'end_rental',
         params: {
-          'p_rental_id': _activeRental!.id,
+          'p_rental_id': rentalId,
           'p_station_end_id': stationEndId,
           'p_slot_number': slotNumber ?? 1,
         },
@@ -86,17 +142,34 @@ class RentalService {
       final totalPrice = (r['total_price'] as num?)?.toDouble() ?? 0.0;
 
       await SupabaseConfig.client.rpc('execute_deduction', params: {
-        'p_user_id': _activeRental!.userId,
+        'p_user_id': userId,
         'p_amount': totalPrice,
-        'p_rental_id': _activeRental!.id,
+        'p_rental_id': rentalId,
       });
 
-      final completedRental = _rentalFromRpcJson(
+      var completedRental = _rentalFromRpcJson(
         r,
         stationEndName: stationEndName,
-        bikeQrCode: _activeRental!.bikeQrCode,
+        bikeQrCode: bikeQr,
       );
+      if ((completedRental.distanceMeters ?? 0) <= 0 && trackedDistance > 0) {
+        completedRental = completedRental.copyWith(
+          distanceMeters: trackedDistance,
+          trackStatus: 'completed',
+        );
+      }
       _activeRental = null;
+
+      if (stationStartId == stationEndId) {
+        try {
+          await StationLockService().queueLockForStation(stationEndId);
+        } catch (e, st) {
+          debugPrint(
+            '[RentalService] Kiralama tamam; ayni istasyonda kilit kuyrugu basarisiz: $e\n$st',
+          );
+        }
+      }
+
       return completedRental;
     } catch (e) {
       throw Exception('Kiralama bitirilemedi: ${e.toString()}');
@@ -120,10 +193,30 @@ class RentalService {
       }
       final r = response as Map<String, dynamic>;
       _activeRental = _rentalFromRpcJson(r);
+      if (_activeRental != null) {
+        try {
+          await RideTrackingService().resumeIfNeeded(_activeRental!.id);
+        } catch (e) {
+          debugPrint('[RentalService] Surus takibi devam ettirilemedi: $e');
+        }
+      }
       return _activeRental;
     } catch (_) {
       _activeRental = null;
       return null;
+    }
+  }
+
+  /// Uygulama acilisi / giris sonrasi: sunucudan aktif kiralamayi bellege al.
+  /// Aksi halde [activeRental] yalnizca bellekte kalir; uygulama kapatilinca kaybolur.
+  Future<void> hydrateActiveRentalFromServer() async {
+    final user = AuthService().currentUser;
+    if (user == null) return;
+    if (!SupabaseConfig.isConfigured) return;
+    try {
+      await getActiveRental(user.id);
+    } catch (e, st) {
+      debugPrint('[RentalService] hydrateActiveRentalFromServer: $e\n$st');
     }
   }
 
@@ -149,6 +242,10 @@ class RentalService {
     if (_activeRental == null) return;
 
     try {
+      try {
+        await RideTrackingService().finalizeAndClear();
+      } catch (_) {}
+
       await SupabaseConfig.client.rpc(
         'cancel_rental',
         params: {'p_rental_id': _activeRental!.id},

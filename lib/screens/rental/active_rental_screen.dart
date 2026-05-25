@@ -1,11 +1,20 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
 import '../../theme/app_theme.dart';
+import '../../widgets/active_ride_map_view.dart';
 import '../../services/rental_service.dart';
+import '../../services/ride_tracking_service.dart';
+import '../../services/location_permission_service.dart';
 import '../../services/station_service.dart';
 import '../../services/auth_service.dart';
+import '../../models/rental_model.dart';
 import '../../models/station_model.dart';
 import '../../services/app_config_service.dart';
+import '../../utils/geo_utils.dart';
+import 'active_rental_full_map_screen.dart';
 
 class ActiveRentalScreen extends StatefulWidget {
   const ActiveRentalScreen({super.key});
@@ -15,6 +24,7 @@ class ActiveRentalScreen extends StatefulWidget {
 }
 
 class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
+  final MapController _mapController = MapController();
   Timer? _timer;
   Duration _elapsed = Duration.zero;
   double _currentCost = 0;
@@ -22,6 +32,13 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
   bool _isEnding = false;
   bool _loadingRental = true;
   List<StationModel> _stations = [];
+  List<LatLng> _routePoints = [];
+  double _distanceM = 0;
+  LatLng? _userLocation;
+  double? _bearingDeg;
+  String? _trackHint;
+  final ValueNotifier<RideMapLiveData> _rideMapLive =
+      ValueNotifier(RideMapLiveData.empty);
 
   @override
   void initState() {
@@ -29,6 +46,88 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     _ensureActiveRentalThenStartTimer();
     _loadPriceAsync();
     _loadStations();
+    _bindRideTracking();
+  }
+
+  void _bindRideTracking() {
+    RideTrackingService().onUpdate = (distanceM, route, bearing, live) {
+      if (!mounted) return;
+      final routeGrew = route.length > _routePoints.length;
+      setState(() {
+        _distanceM = distanceM;
+        _routePoints = List.from(route);
+        _userLocation = live;
+        _bearingDeg = bearing;
+      });
+      _rideMapLive.value = RideMapLiveData(
+        routePoints: List.from(route),
+        userLocation: live,
+        bearingDegrees: bearing,
+      );
+      if (routeGrew) {
+        _fitMapToRoute();
+      }
+    };
+  }
+
+  Future<void> _startRideTracking(String rentalId) async {
+    final access =
+        await LocationPermissionService().ensureForTracking();
+    if (access != LocationAccessResult.granted) {
+      if (!mounted) return;
+      setState(() {
+        _trackHint = access == LocationAccessResult.serviceDisabled
+            ? 'Konum kapalı — mesafe kaydı yapılamıyor.'
+            : 'Konum izni yok — mesafe kaydı yapılamıyor.';
+      });
+      return;
+    }
+    final started = await RideTrackingService().start(rentalId: rentalId);
+    if (!mounted) return;
+    if (!started) {
+      setState(() => _trackHint = 'Sürüş takibi başlatılamadı.');
+    } else {
+      setState(() => _trackHint = null);
+    }
+  }
+
+  void _fitMapToRoute() {
+    if (!mounted) return;
+    final user = _userLocation;
+    if (_routePoints.isEmpty && user == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_routePoints.length == 1 && user == null) {
+        _mapController.move(_routePoints.first, 15);
+        return;
+      }
+      if (_routePoints.isEmpty && user != null) {
+        _mapController.move(user, 16);
+        return;
+      }
+      var minLat = _routePoints.first.latitude;
+      var maxLat = minLat;
+      var minLng = _routePoints.first.longitude;
+      var maxLng = minLng;
+      for (final p in _routePoints) {
+        if (p.latitude < minLat) minLat = p.latitude;
+        if (p.latitude > maxLat) maxLat = p.latitude;
+        if (p.longitude < minLng) minLng = p.longitude;
+        if (p.longitude > maxLng) maxLng = p.longitude;
+      }
+      if (user != null) {
+        if (user.latitude < minLat) minLat = user.latitude;
+        if (user.latitude > maxLat) maxLat = user.latitude;
+        if (user.longitude < minLng) minLng = user.longitude;
+        if (user.longitude > maxLng) maxLng = user.longitude;
+      }
+      _mapController.fitCamera(
+        CameraFit.bounds(
+          bounds: LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng)),
+          padding: const EdgeInsets.all(32),
+        ),
+      );
+    });
   }
 
   /// Aktif kiralamayi bellege al (yoksa API'den getir), sonra sayaci baslat
@@ -37,6 +136,7 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     if (rental != null) {
       if (mounted) setState(() => _loadingRental = false);
       _initElapsedAndStartTimer();
+      await _startRideTracking(rental.id);
       return;
     }
     final user = AuthService().currentUser;
@@ -47,7 +147,10 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     rental = await RentalService().getActiveRental(user.id);
     if (!mounted) return;
     setState(() => _loadingRental = false);
-    if (rental != null) _initElapsedAndStartTimer();
+    if (rental != null) {
+      _initElapsedAndStartTimer();
+      await _startRideTracking(rental.id);
+    }
   }
 
   /// Ilk sure ve ucreti hesapla, timer'i hemen baslat (gercek zamanli guncelleme)
@@ -97,6 +200,8 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    RideTrackingService().onUpdate = null;
+    _rideMapLive.dispose();
     super.dispose();
   }
 
@@ -118,6 +223,7 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
             Text('Bitiş istasyonu: ${selectedStation.name}'),
             const SizedBox(height: 8),
             Text('Süre: ${_formatDuration(_elapsed)}'),
+            Text('Mesafe: ${GeoUtils.formatDistanceKm(_distanceM)}'),
             Text('Ücret: ${_currentCost.toStringAsFixed(2)} TL'),
             const SizedBox(height: 12),
             const Text(
@@ -289,7 +395,7 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              '${_formatDuration(_elapsed)} sürdü',
+              '${_formatDuration(_elapsed)} · ${GeoUtils.formatDistanceKm(_distanceM)}',
               style: const TextStyle(
                 fontSize: 14,
                 color: AppTheme.textSecondary,
@@ -352,151 +458,270 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     return Scaffold(
       backgroundColor: AppTheme.backgroundGrey,
       appBar: AppBar(
-        title: const Text('Aktif Kiralama'),
+        toolbarHeight: 48,
+        title: const Text(
+          'Aktif Kiralama',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 20),
+          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Sure sayaci
-            Container(
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [AppTheme.primaryGreen, AppTheme.primaryGreenLight],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppTheme.primaryGreen.withValues(alpha: 0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
+      body: SafeArea(
+        top: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final mapH = (constraints.maxHeight * 0.28).clamp(140.0, 180.0);
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
-                    'Sürüş Süresi',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.white70,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _formatDuration(_elapsed),
-                    style: const TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                      letterSpacing: 2,
-                      fontFamily: 'monospace',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      '${_currentCost.toStringAsFixed(2)} TL',
+                  if (_trackHint != null) ...[
+                    Text(
+                      _trackHint!,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        fontSize: 11,
+                        color: AppTheme.accentAmber,
                       ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                  _buildRideMap(mapH),
+                  const SizedBox(height: 10),
+                  _buildStatsStrip(),
+                  const SizedBox(height: 10),
+                  _buildRentalInfoCard(rental),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: _isEnding ? null : _endRental,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.errorRed,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: _isEnding
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                          : const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.stop_circle_outlined, size: 18),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Kiralama Bitir',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 20),
+            );
+          },
+        ),
+      ),
+    );
+  }
 
-            // Kiralama bilgileri
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.grey.shade100),
-              ),
-              child: Column(
-                children: [
-                  _buildDetailRow(
-                    Icons.pedal_bike,
-                    'Bisiklet',
-                    rental.bikeQrCode ?? rental.bikeId,
-                  ),
-                  const Divider(height: 24),
-                  _buildDetailRow(
-                    Icons.location_on,
-                    'Başlangıç',
-                    rental.stationStartName ?? rental.stationStartId,
-                  ),
-                  const Divider(height: 24),
-                  _buildDetailRow(
-                    Icons.access_time,
-                    'Başlama Zamanı',
-                    '${rental.startTime.hour.toString().padLeft(2, '0')}:'
-                        '${rental.startTime.minute.toString().padLeft(2, '0')}',
-                  ),
-                  const Divider(height: 24),
-                  _buildDetailRow(
-                    Icons.monetization_on_outlined,
-                    'Ücretlendirme',
-                    '${_pricePerMinute.toStringAsFixed(2)} TL / dk',
-                  ),
-                ],
+  void _openFullRideMap() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ActiveRentalFullMapScreen(live: _rideMapLive),
+      ),
+    );
+  }
+
+  Widget _buildStatsStrip() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppTheme.primaryGreen, AppTheme.primaryGreenLight],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _statCell(
+              'Süre',
+              _formatDuration(_elapsed),
+              fontSize: 20,
+            ),
+          ),
+          _statDivider(),
+          Expanded(
+            child: _statCell(
+              'Mesafe',
+              GeoUtils.formatDistanceKm(_distanceM),
+              fontSize: 15,
+            ),
+          ),
+          _statDivider(),
+          Expanded(
+            child: _statCell(
+              'Ücret',
+              '${_currentCost.toStringAsFixed(2)} TL',
+              fontSize: 15,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statDivider() {
+    return Container(
+      width: 1,
+      height: 36,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      color: Colors.white.withValues(alpha: 0.25),
+    );
+  }
+
+  Widget _statCell(String label, String value, {required double fontSize}) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.75),
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            value,
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              fontFamily: label == 'Süre' ? 'monospace' : null,
+              letterSpacing: label == 'Süre' ? 0.5 : 0,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRentalInfoCard(RentalModel rental) {
+    final startTime =
+        '${rental.startTime.hour.toString().padLeft(2, '0')}:'
+        '${rental.startTime.minute.toString().padLeft(2, '0')}';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: Column(
+        children: [
+          _buildDetailRow(
+            Icons.pedal_bike,
+            'Bisiklet',
+            rental.bikeQrCode ?? rental.bikeId,
+          ),
+          _infoDivider(),
+          _buildDetailRow(
+            Icons.location_on,
+            'Başlangıç',
+            rental.stationStartName ?? rental.stationStartId,
+          ),
+          _infoDivider(),
+          _buildDetailRow(Icons.access_time, 'Saat', startTime),
+          _infoDivider(),
+          _buildDetailRow(
+            Icons.monetization_on_outlined,
+            'Tarife',
+            '${_pricePerMinute.toStringAsFixed(2)} TL/dk',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoDivider() => Divider(height: 1, color: Colors.grey.shade100);
+
+  Widget _buildRideMap(double height) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            AbsorbPointer(
+              child: ActiveRideMapView(
+                mapController: _mapController,
+                liveData: RideMapLiveData(
+                  routePoints: _routePoints,
+                  userLocation: _userLocation,
+                  bearingDegrees: _bearingDeg,
+                ),
+                interactive: false,
+                height: height,
               ),
             ),
-            const SizedBox(height: 24),
-
-            // Bitir butonu
-            ElevatedButton(
-              onPressed: _isEnding ? null : _endRental,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppTheme.errorRed,
-                minimumSize: const Size(double.infinity, 56),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: _openFullRideMap,
+                splashColor: AppTheme.primaryGreen.withValues(alpha: 0.12),
+                child: const SizedBox.expand(),
+              ),
+            ),
+            Positioned(
+              top: 6,
+              right: 6,
+              child: Material(
+                elevation: 1,
+                borderRadius: BorderRadius.circular(8),
+                color: Colors.white.withValues(alpha: 0.95),
+                child: InkWell(
+                  onTap: _openFullRideMap,
+                  borderRadius: BorderRadius.circular(8),
+                  child: const Padding(
+                    padding: EdgeInsets.all(6),
+                    child: Icon(
+                      Icons.fullscreen,
+                      color: AppTheme.primaryGreen,
+                      size: 18,
+                    ),
+                  ),
                 ),
               ),
-              child: _isEnding
-                  ? const SizedBox(
-                      height: 22,
-                      width: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(Colors.white),
-                      ),
-                    )
-                  : const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.stop_circle_outlined, size: 22),
-                        SizedBox(width: 8),
-                        Text(
-                          'Kiralama Bitir',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
             ),
           ],
         ),
@@ -505,36 +730,47 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
   }
 
   Widget _buildDetailRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: AppTheme.primaryGreen.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(10),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: AppTheme.primaryGreen.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, size: 15, color: AppTheme.primaryGreen),
           ),
-          child: Icon(icon, size: 18, color: AppTheme.primaryGreen),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppTheme.textSecondary,
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ),
-        ),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppTheme.textPrimary,
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

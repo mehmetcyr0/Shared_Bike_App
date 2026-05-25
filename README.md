@@ -18,7 +18,7 @@ Mobil uygulama şu an **Supabase** (auth, PostgreSQL, RPC) ile çalışmaktadır
 Kayıt ve "Şifremi unuttum" e-postasının çalışması için:
 
 1. **Supabase Dashboard** → **Authentication** → **Providers** → **Email**: "Enable Email signup" açık olsun.
-2. **Trigger'ı çalıştırın**: **SQL Editor** → `lib/database/02_functions.sql` içindeki `handle_new_auth_user` fonksiyonu ve `on_auth_user_created` trigger'ını (en üstteki blok) tek sefer çalıştırın. Böylece `auth.users`'a eklenen her kullanıcı otomatik olarak `public.users`'a da eklenir.
+2. **Veritabanını kurun**: **SQL Editor** → [`lib/database/README.md`](lib/database/README.md) dosyasındaki sırayla SQL dosyalarını çalıştırın. Özellikle `02_functions_auth.sql` içindeki `handle_new_auth_user` trigger'ı, `auth.users` → `public.users` senkronunu sağlar.
 3. **Redirect URL** (şifre sıfırlama): **Authentication** → **URL Configuration** → **Redirect URLs** listesine `binelim://auth/callback` ekleyin.
 
 Yeni kayıtlar hem Authentication sayfasında hem `public.users` tablosunda görünür; şifre sıfırlama e-postası gönderilir. Eski yalnızca `public.users`'a eklenen hesaplar için "Şifremi unuttum" e-postası gelmez (giriş yapıp kullanmaya devam edebilirler).

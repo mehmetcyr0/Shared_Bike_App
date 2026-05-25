@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { useEffect, useState } from "react";
 import {
   AnimatePresence,
@@ -20,11 +21,34 @@ import { HeroDeviceMap } from "@/components/marketing/HeroDeviceMap";
 import { NatureMotionBackdrop } from "@/components/marketing/NatureMotionBackdrop";
 import { RentalPipelineSection } from "@/components/marketing/RentalPipelineSection";
 
+const display = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+});
+
 const nav = [
   { href: "#ozellikler", label: "Özellikler" },
   { href: "#akis", label: "Uygulama" },
   { href: "#nasil", label: "Nasıl çalışır?" },
   { href: "#sure", label: "Sürdürülebilirlik" },
+  { href: "#indir", label: "İndir" },
+];
+
+const trustPills = ["Canlı harita & liste", "QR ile doğrulama", "Dijital cüzdan", "Tek hesap"];
+
+const highlightCards = [
+  {
+    title: "Gerçek zamanlı",
+    body: "İstasyonlar harita ve liste üzerinden senkron; yakınlığa göre sıralama.",
+  },
+  {
+    title: "Tek dokunuşla başlat",
+    body: "QR okutarak kiralama akışı; aktif sürüş ve süre uygulamada görünür.",
+  },
+  {
+    title: "Şeffaf kullanım",
+    body: "Bakiye ve işlemler cüzdanda; son kilometre için pratik alternatif.",
+  },
 ];
 
 const steps = [
@@ -100,7 +124,15 @@ export function MarketingLanding() {
   const lineWidth = useTransform(scrollY, [0, 560], ["0%", "100%"]);
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#030806] text-white antialiased selection:bg-emerald-500/35">
+    <div
+      className={`${display.className} relative min-h-[100dvh] overflow-x-hidden bg-[#030806] text-white antialiased selection:bg-emerald-500/35`}
+    >
+      <a
+        href="#hero"
+        className="fixed left-4 top-0 z-[100] -translate-y-full rounded-b-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform focus:translate-y-0 focus:outline-none focus:ring-2 focus:ring-emerald-300"
+      >
+        İçeriğe geç
+      </a>
       <NatureMotionBackdrop reduce={!!reduce} />
       <CursorGlow disabled={!!reduce} />
 
@@ -132,15 +164,15 @@ export function MarketingLanding() {
             </Link>
           </motion.div>
 
-          <nav className="hidden items-center gap-0.5 md:flex">
+          <nav className="hidden items-center gap-0.5 rounded-full border border-white/[0.08] bg-white/[0.04] px-1 py-1 backdrop-blur-md lg:flex">
             {nav.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="group relative min-h-[44px] px-3 py-2.5 text-sm font-medium text-white/75 transition-colors hover:text-white"
+                className="group relative min-h-[40px] rounded-full px-3 py-2 text-[13px] font-medium text-white/70 transition-colors hover:bg-white/[0.06] hover:text-white"
               >
                 {item.label}
-                <span className="pointer-events-none absolute bottom-1.5 left-3 right-3 h-[2px] origin-left scale-x-0 rounded-full bg-emerald-400/90 transition-transform duration-300 ease-out group-hover:scale-x-100" />
+                <span className="pointer-events-none absolute bottom-1 left-3 right-3 h-[2px] origin-left scale-x-0 rounded-full bg-emerald-400/90 transition-transform duration-300 ease-out group-hover:scale-x-100" />
               </a>
             ))}
           </nav>
@@ -156,7 +188,7 @@ export function MarketingLanding() {
             </motion.div>
             <motion.button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 lg:hidden"
               aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
               aria-expanded={open}
               onClick={() => setOpen((v) => !v)}
@@ -183,7 +215,7 @@ export function MarketingLanding() {
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="overflow-hidden border-t border-emerald-500/15 bg-[#041510]/98 md:hidden"
+              className="overflow-hidden border-t border-emerald-500/15 bg-[#041510]/98 lg:hidden"
             >
               <motion.div
                 initial="hidden"
@@ -224,23 +256,24 @@ export function MarketingLanding() {
       </motion.header>
 
       <main className="relative z-10">
-        <section className="relative mx-auto max-w-6xl px-3 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-16 lg:pb-24 lg:pt-24">
-          <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(280px,1fr)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(320px,460px)] xl:gap-14">
+        <section id="hero" className="relative mx-auto max-w-6xl px-3 pb-14 pt-8 sm:px-6 sm:pb-20 sm:pt-12 lg:pb-28 lg:pt-16">
+          <div className="pointer-events-none absolute left-1/2 top-0 h-[min(70vh,520px)] w-[min(100%,900px)] -translate-x-1/2 bg-[radial-gradient(ellipse_80%_60%_at_50%_-10%,rgba(16,185,129,0.18),transparent_55%)]" aria-hidden />
+          <div className="grid items-center gap-10 sm:gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(280px,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,1fr)_minmax(320px,460px)] xl:gap-16">
             <motion.div
-              className="mx-auto max-w-2xl text-center lg:mx-0 lg:max-w-none lg:text-left"
+              className="relative mx-auto max-w-2xl text-center lg:mx-0 lg:max-w-none lg:text-left"
               variants={reduce ? { hidden: {}, show: {} } : heroContainer}
               initial="hidden"
               animate="show"
             >
               <motion.p
                 variants={reduce ? {} : heroItem}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/65 sm:px-4 sm:text-xs"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/[0.08] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-100/90 sm:px-4 sm:text-xs"
               >
                 Doğa dostu mobilite
               </motion.p>
               <motion.h1
                 variants={reduce ? {} : heroItem}
-                className="mt-4 text-[clamp(1.85rem,5.5vw+0.4rem,3.65rem)] font-extrabold leading-[1.06] tracking-tight text-white"
+                className="mt-5 text-balance text-[clamp(2rem,5.5vw+0.5rem,3.75rem)] font-extrabold leading-[1.05] tracking-tight text-white"
               >
                 Şehri bisikletle keşfedin.
                 <motion.span
@@ -255,71 +288,88 @@ export function MarketingLanding() {
                   Paylaşım, özgürlük, verimli ulaşım.
                 </motion.span>
               </motion.h1>
-              <motion.div variants={reduce ? {} : heroItem} className="mt-5 flex justify-center lg:hidden">
-                <BikeIllustration size="lg" className="text-emerald-300/95 opacity-95" animate={!reduce} />
+              <motion.div variants={reduce ? {} : heroItem} className="mt-6 flex justify-center lg:hidden">
+                <BikeIllustration size="lg" className="opacity-95" animate={!reduce} />
               </motion.div>
               <motion.p
                 variants={reduce ? {} : heroItem}
-                className="mx-auto mt-4 max-w-xl text-pretty text-sm leading-relaxed text-white/60 sm:mt-5 sm:text-base lg:mx-0 lg:text-lg"
+                className="mx-auto mt-5 max-w-xl text-pretty text-base leading-relaxed text-white/65 sm:mt-6 sm:text-lg lg:mx-0 lg:text-xl lg:leading-[1.55]"
               >
-                Binelim ile istasyonlardan bisiklet kiralayın; harita ve liste senkron, QR ile doğrulama ve cüzdan tek akışta.
+                Yakınınızdaki istasyonları görün, QR ile kilidi açın, sürenizi takip edin — harita, doğrulama ve cüzdan tek uygulamada bir araya gelir.
               </motion.p>
               <motion.div
                 variants={reduce ? {} : heroItem}
-                className="mt-8 flex w-full flex-col items-stretch gap-3 sm:mt-10 sm:flex-row sm:justify-center sm:gap-4 lg:justify-start"
+                className="mx-auto mt-5 flex max-w-xl flex-wrap justify-center gap-2 lg:mx-0 lg:justify-start"
+              >
+                {trustPills.map((label) => (
+                  <span
+                    key={label}
+                    className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium text-white/70 backdrop-blur-sm sm:text-xs"
+                  >
+                    {label}
+                  </span>
+                ))}
+              </motion.div>
+              <motion.div
+                variants={reduce ? {} : heroItem}
+                className="mt-8 flex w-full flex-col items-stretch gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3 lg:justify-start"
               >
                 <motion.a
                   href="#akis"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/45 sm:w-auto sm:px-8"
-                  whileHover={reduce ? {} : { scale: 1.04, boxShadow: "0 22px 48px -12px rgba(16,185,129,0.5)" }}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-950/45 sm:w-auto sm:min-w-[180px] sm:px-8"
+                  whileHover={reduce ? {} : { scale: 1.03, boxShadow: "0 22px 48px -12px rgba(16,185,129,0.5)" }}
                   whileTap={reduce ? {} : { scale: 0.97 }}
                 >
-                  Uygulama akışı
+                  Nasıl çalışır?
                 </motion.a>
                 <motion.a
                   href="#ozellikler"
-                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/10 px-6 py-3.5 text-sm font-semibold text-emerald-50/95 backdrop-blur sm:w-auto sm:px-8"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-emerald-400/35 bg-emerald-500/10 px-6 py-3.5 text-sm font-semibold text-emerald-50/95 backdrop-blur sm:w-auto sm:min-w-[160px] sm:px-8"
                   whileHover={reduce ? {} : { scale: 1.02, backgroundColor: "rgba(16,185,129,0.18)", borderColor: "rgba(52,211,153,0.45)" }}
                   whileTap={reduce ? {} : { scale: 0.98 }}
                 >
-                  Özellik duvarı
+                  Özellikleri gör
+                </motion.a>
+                <motion.a
+                  href="#indir"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full border border-white/15 bg-white/[0.06] px-6 py-3.5 text-sm font-semibold text-white/90 sm:w-auto sm:min-w-[140px] sm:px-7"
+                  whileHover={reduce ? {} : { scale: 1.02, backgroundColor: "rgba(255,255,255,0.1)" }}
+                  whileTap={reduce ? {} : { scale: 0.98 }}
+                >
+                  Uygulamayı indir
                 </motion.a>
               </motion.div>
             </motion.div>
 
             <div className="relative min-w-0 lg:max-w-none">
               <div className="pointer-events-none absolute -left-1 top-1/2 z-0 hidden -translate-y-1/2 opacity-90 lg:block xl:-left-4 2xl:-left-6">
-                <BikeIllustration size="lg" className="text-emerald-400/25" />
+                <BikeIllustration size="lg" className="opacity-40" />
               </div>
               <HeroDeviceMap reduce={!!reduce} />
             </div>
           </div>
 
           <motion.div
-            className="mx-auto mt-10 grid max-w-5xl gap-3 sm:mt-14 sm:grid-cols-3 sm:gap-4 lg:mt-20"
+            className="mx-auto mt-12 grid max-w-5xl gap-4 sm:mt-16 sm:grid-cols-3 sm:gap-5 lg:mt-24"
             variants={reduce ? { hidden: {}, show: {} } : staggerCards}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-48px" }}
           >
-            {[
-              { k: "Anında erişim", v: "Harita ve liste ile istasyonlar elinizin altında." },
-              { k: "Güvenli kullanım", v: "Hesap ve cüzdan yönetimi tek uygulamada." },
-              { k: "Şehir dostu", v: "Kısa mesafelerde pratik alternatif." },
-            ].map((card) => (
+            {highlightCards.map((card) => (
               <motion.div
-                key={card.k}
+                key={card.title}
                 variants={reduce ? {} : cardItem}
                 whileHover={reduce ? {} : { y: -6, borderColor: "rgba(52,211,153,0.38)", transition: { type: "spring", stiffness: 400, damping: 22 } }}
-                className="group flex min-h-[120px] flex-col rounded-2xl border border-white/[0.08] bg-white/[0.04] p-4 shadow-xl backdrop-blur-md transition-shadow duration-500 sm:p-5 hover:border-emerald-500/25 hover:shadow-[0_0_36px_-10px_rgba(16,185,129,0.22)]"
+                className="group flex min-h-[128px] flex-col rounded-2xl border border-white/[0.08] bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-5 shadow-xl backdrop-blur-md transition-shadow duration-500 hover:border-emerald-500/25 hover:shadow-[0_0_40px_-12px_rgba(16,185,129,0.25)] sm:p-6"
               >
-                <div className="flex items-center gap-2">
-                  <BikeIllustration size="xs" className="shrink-0 text-emerald-400/85" />
-                  <motion.div className="text-sm font-bold text-emerald-300/95" whileHover={reduce ? {} : { x: 3 }}>
-                    {card.k}
-                  </motion.div>
+                <div className="flex items-start gap-3">
+                  <BikeIllustration size="xs" className="mt-0.5 shrink-0 opacity-90" />
+                  <div>
+                    <h3 className="text-sm font-bold text-emerald-100 sm:text-base">{card.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-white/55 sm:text-sm">{card.body}</p>
+                  </div>
                 </div>
-                <p className="mt-2 text-xs leading-relaxed text-white/55 sm:text-sm">{card.v}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -327,7 +377,7 @@ export function MarketingLanding() {
 
         <RentalPipelineSection reduce={!!reduce} />
 
-        <section id="ozellikler" className="scroll-mt-20 border-t border-emerald-500/10 bg-emerald-950/15 py-14 sm:scroll-mt-24 sm:py-20">
+        <section id="ozellikler" className="scroll-mt-20 border-t border-emerald-500/10 bg-gradient-to-b from-emerald-950/25 via-[#041510]/40 to-transparent py-16 sm:scroll-mt-24 sm:py-24">
           <div className="mx-auto max-w-6xl px-3 sm:px-6">
             <motion.div
               className="mx-auto max-w-3xl text-center md:max-w-none md:text-left"
@@ -336,19 +386,19 @@ export function MarketingLanding() {
               viewport={{ once: true, margin: "-72px" }}
               variants={reduce ? { hidden: {}, show: {} } : fadeUp}
             >
-              <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-emerald-300/80 sm:text-xs">Arayüz ve veri</p>
-              <h2 className="mt-2 text-[clamp(1.35rem,3vw+0.5rem,2.25rem)] font-extrabold tracking-tight">
-                Harita, bisiklet, ödeme — tek akışta
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300/85 sm:text-xs">Deneyim</p>
+              <h2 className="mt-3 max-w-3xl text-balance text-[clamp(1.5rem,3.5vw+0.5rem,2.75rem)] font-extrabold tracking-tight">
+                Keşiften ödemeye: tek ekranda tam kontrol
               </h2>
-              <p className="mt-3 text-sm text-white/55 sm:mt-4 sm:text-base">
-                Bento ızgarası: keşif haritası, QR, cüzdan ve aktif kiralama kartı.
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/55 sm:text-lg">
+                Harita üzerinde istasyonlar, QR ile kiralama, cüzdan ve aktif sürüş — bileşenler birbirine bağlı, sade bir düzen içinde.
               </p>
             </motion.div>
             <BentoFeatureWall reduce={!!reduce} />
           </div>
         </section>
 
-        <section id="nasil" className="scroll-mt-20 py-14 sm:scroll-mt-24 sm:py-20">
+        <section id="nasil" className="scroll-mt-20 py-16 sm:scroll-mt-24 sm:py-24">
           <div className="mx-auto max-w-6xl px-3 sm:px-6">
             <motion.div
               initial="hidden"
@@ -356,9 +406,13 @@ export function MarketingLanding() {
               viewport={{ once: true, margin: "-72px" }}
               variants={reduce ? { hidden: {}, show: {} } : fadeUp}
             >
-              <h2 className="text-[clamp(1.35rem,3vw+0.5rem,2.25rem)] font-extrabold tracking-tight">Hızlı özet</h2>
-              <p className="mt-3 max-w-2xl text-sm text-white/55 sm:text-base">
-                Üç adım: keşfet, QR ile doğrula, iade et. &quot;Uygulama&quot; bölümünde dört aşama anlatıldı.
+              <h2 className="max-w-3xl text-balance text-[clamp(1.5rem,3.5vw+0.5rem,2.5rem)] font-extrabold tracking-tight">Üç adımda yolculuk</h2>
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/55 sm:text-lg">
+                Keşfet → QR ile doğrula → iade et. Aşağıda her adım kısaca özetlendi; ayrıntılı dört aşamalı akış için{" "}
+                <a href="#akis" className="font-medium text-emerald-300/95 underline decoration-emerald-500/40 underline-offset-4 hover:text-emerald-200">
+                  Uygulama
+                </a>{" "}
+                bölümüne gidin.
               </p>
             </motion.div>
             <motion.ol
@@ -399,24 +453,24 @@ export function MarketingLanding() {
           </div>
         </section>
 
-        <section id="sure" className="scroll-mt-20 border-y border-emerald-500/10 bg-gradient-to-b from-emerald-950/35 via-[#041510]/50 to-transparent py-14 sm:scroll-mt-24 sm:py-20">
+        <section id="sure" className="scroll-mt-20 border-y border-emerald-500/10 bg-gradient-to-b from-emerald-950/40 via-[#041510]/55 to-[#030806] py-16 sm:scroll-mt-24 sm:py-24">
           <motion.div
-            className="mx-auto grid max-w-6xl gap-8 px-3 sm:gap-12 sm:px-6 lg:grid-cols-2 lg:items-center"
+            className="mx-auto grid max-w-6xl gap-10 px-3 sm:gap-14 sm:px-6 lg:grid-cols-2 lg:items-center"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-48px" }}
             variants={reduce ? { hidden: {}, show: {} } : staggerCards}
           >
             <motion.div variants={reduce ? {} : fadeUp}>
-              <h2 className="text-[clamp(1.35rem,3vw+0.5rem,2.25rem)] font-extrabold tracking-tight">Sürdürülebilir şehirler</h2>
-              <p className="mt-3 text-sm leading-relaxed text-white/60 sm:text-base">
-                Paylaşımlı bisiklet son kilometrede trafiği hafifletmeye yardımcı olur. Binelim bunu sade arayüz ve güvenilir akışlarla sunar.
+              <h2 className="max-w-xl text-balance text-[clamp(1.5rem,3.5vw+0.5rem,2.5rem)] font-extrabold tracking-tight">Sürdürülebilir şehirler için</h2>
+              <p className="mt-4 text-base leading-relaxed text-white/60 sm:text-lg">
+                Paylaşımlı bisiklet, son kilometrede trafiği hafifletmeye ve karbonu düşürmeye yardımcı olur. Binelim bu deneyimi sade bir arayüz ve tutarlı akışlarla sunmayı hedefler.
               </p>
             </motion.div>
             <motion.div
               variants={reduce ? {} : cardItem}
               whileHover={reduce ? {} : { scale: 1.01 }}
-              className="rounded-2xl border border-white/[0.08] bg-zinc-900/45 p-6 ring-1 ring-inset ring-white/[0.04] sm:rounded-3xl sm:p-8"
+              className="rounded-2xl border border-emerald-500/20 bg-gradient-to-br from-zinc-900/80 to-zinc-950/90 p-6 shadow-[0_24px_64px_-24px_rgba(6,78,59,0.45)] sm:rounded-3xl sm:p-8"
             >
               <ul className="space-y-3 text-sm text-white/65 sm:space-y-4">
                 {[
@@ -443,70 +497,92 @@ export function MarketingLanding() {
           </motion.div>
         </section>
 
-        <section className="py-14 sm:py-24">
+        <section id="indir" className="scroll-mt-20 py-16 sm:scroll-mt-24 sm:py-28">
           <motion.div
-            className="mx-auto max-w-4xl px-3 text-center sm:px-6"
+            className="mx-auto max-w-5xl px-3 sm:px-6"
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-72px" }}
             variants={reduce ? { hidden: {}, show: {} } : fadeUp}
           >
-            <h2 className="text-[clamp(1.35rem,3vw+0.5rem,2.25rem)] font-extrabold tracking-tight">Yakında mağazalarda</h2>
-            <p className="mx-auto mt-3 max-w-lg text-sm text-white/55 sm:text-base">
-              Yayınlandığında mağaza bağlantıları burada olacak. Şimdilik tanıtım ve yönetim bu sayfada.
-            </p>
-            <motion.div
-              className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3"
-              variants={reduce ? { hidden: {}, show: {} } : staggerCards}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, margin: "-16px" }}
-            >
-              {["App Store — yakında", "Google Play — yakında"].map((label) => (
-                <motion.span
-                  key={label}
-                  variants={reduce ? {} : cardItem}
-                  whileHover={reduce ? {} : { y: -3, borderColor: "rgba(52,211,153,0.4)", backgroundColor: "rgba(16,185,129,0.08)" }}
-                  className="cursor-default rounded-full border border-white/15 bg-white/[0.05] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-wider text-white/50 sm:px-5 sm:text-xs"
+            <div className="relative overflow-hidden rounded-[1.75rem] border border-emerald-400/25 bg-gradient-to-br from-emerald-950/80 via-[#062c1f]/90 to-zinc-950 p-8 shadow-[0_32px_80px_-28px_rgba(16,185,129,0.35)] sm:rounded-[2rem] sm:p-12 lg:p-14">
+              <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-emerald-500/20 blur-3xl" aria-hidden />
+              <div className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-teal-600/15 blur-3xl" aria-hidden />
+              <div className="relative text-center">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-300/90 sm:text-xs">Mobil uygulama</p>
+                <h2 className="mx-auto mt-3 max-w-2xl text-balance text-[clamp(1.65rem,4vw+0.5rem,2.75rem)] font-extrabold tracking-tight">
+                  Yakında App Store ve Google Play&apos;de
+                </h2>
+                <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+                  Yayınlandığında mağaza bağlantıları burada yer alacak. Tanıtımı tamamlamak için sayfayı sık kullanılan yer imlerine ekleyebilirsiniz.
+                </p>
+                <motion.div
+                  className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-10 sm:gap-4"
+                  variants={reduce ? { hidden: {}, show: {} } : staggerCards}
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={{ once: true, margin: "-16px" }}
                 >
-                  {label}
-                </motion.span>
-              ))}
-            </motion.div>
-            <motion.div className="mt-8 sm:mt-10" whileHover={reduce ? {} : { x: 2 }}>
-              <Link
-                href="/login"
-                className="inline-block min-h-[44px] text-sm font-medium text-emerald-300/95 underline decoration-emerald-500/45 underline-offset-4 transition hover:text-emerald-200"
-              >
-                Yönetici paneline git →
-              </Link>
-            </motion.div>
+                  {["App Store", "Google Play"].map((label) => (
+                    <motion.span
+                      key={label}
+                      variants={reduce ? {} : cardItem}
+                      whileHover={reduce ? {} : { y: -4, borderColor: "rgba(52,211,153,0.45)" }}
+                      className="inline-flex min-h-[52px] min-w-[160px] cursor-default items-center justify-center rounded-2xl border border-white/15 bg-white/[0.07] px-6 py-3 text-sm font-semibold text-white/55 backdrop-blur-sm sm:min-w-[180px]"
+                    >
+                      {label}
+                      <span className="ml-2 text-[10px] font-bold uppercase tracking-wider text-white/35">yakında</span>
+                    </motion.span>
+                  ))}
+                </motion.div>
+                <div className="mt-10 flex flex-col items-center gap-4 sm:mt-12 sm:flex-row sm:justify-center sm:gap-6">
+                  <motion.div whileHover={reduce ? {} : { x: 3 }}>
+                    <Link
+                      href="/login"
+                      className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-6 py-3 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/25"
+                    >
+                      Yönetici paneli
+                      <span aria-hidden>→</span>
+                    </Link>
+                  </motion.div>
+                  <a href="#hero" className="text-sm font-medium text-white/45 underline decoration-white/20 underline-offset-4 transition hover:text-white/75">
+                    Başa dön
+                  </a>
+                </div>
+              </div>
+            </div>
           </motion.div>
         </section>
       </main>
 
       <motion.footer
-        className="relative z-10 border-t border-emerald-500/12 bg-[#030d08]/75 py-8 sm:py-10"
+        className="relative z-10 border-t border-emerald-500/15 bg-[#020806]/90 py-10 sm:py-12"
         style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.45 }}
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-3 sm:flex-row sm:px-6">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-center text-xs text-white/50 sm:justify-start sm:text-left sm:text-sm">
-            <Image src="/logo.png" alt="" width={28} height={28} className="opacity-80 sm:h-8 sm:w-8" />
-            <span>© {new Date().getFullYear()} Binelim — Bitirme projesi</span>
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:items-center sm:gap-4 sm:text-left">
+            <Image src="/logo.png" alt="" width={36} height={36} className="opacity-90" />
+            <div>
+              <p className="text-sm font-semibold text-white/90">Binelim</p>
+              <p className="mt-0.5 text-xs text-white/45">© {new Date().getFullYear()} — Bitirme projesi</p>
+            </div>
           </div>
-          <div className="flex flex-wrap justify-center gap-4 text-xs text-zinc-500 sm:gap-6 sm:text-sm">
-            <motion.a href="#akis" className="min-h-[44px] px-1 py-2 hover:text-zinc-200 sm:min-h-0" whileHover={reduce ? {} : { y: -1 }}>
+          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-white/45">
+            <motion.a href="#akis" className="min-h-[44px] py-2 hover:text-emerald-200 sm:min-h-0" whileHover={reduce ? {} : { y: -1 }}>
               Uygulama
             </motion.a>
-            <motion.a href="#ozellikler" className="min-h-[44px] px-1 py-2 hover:text-zinc-200 sm:min-h-0" whileHover={reduce ? {} : { y: -1 }}>
+            <motion.a href="#ozellikler" className="min-h-[44px] py-2 hover:text-emerald-200 sm:min-h-0" whileHover={reduce ? {} : { y: -1 }}>
               Özellikler
             </motion.a>
+            <motion.a href="#indir" className="min-h-[44px] py-2 hover:text-emerald-200 sm:min-h-0" whileHover={reduce ? {} : { y: -1 }}>
+              İndir
+            </motion.a>
             <motion.span whileHover={reduce ? {} : { y: -1 }} className="inline-flex min-h-[44px] items-center sm:min-h-0">
-              <Link href="/login" className="px-1 py-2 hover:text-zinc-200">
+              <Link href="/login" className="py-2 hover:text-emerald-200">
                 Yönetici
               </Link>
             </motion.span>
