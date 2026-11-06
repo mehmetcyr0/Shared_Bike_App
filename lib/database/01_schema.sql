@@ -60,11 +60,21 @@ CREATE TABLE IF NOT EXISTS public.stations (
 CREATE TABLE IF NOT EXISTS public.bikes (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   qr_code text NOT NULL UNIQUE,
+  nfc_uid text UNIQUE,
   station_id uuid REFERENCES public.stations (id) ON DELETE SET NULL,
   slot_number integer,
   is_active boolean NOT NULL DEFAULT true,
   is_reserved boolean NOT NULL DEFAULT false,
   created_at timestamptz DEFAULT now()
+);
+
+ALTER TABLE public.bikes ADD COLUMN IF NOT EXISTS nfc_uid text UNIQUE;
+
+-- station_id ve slot_number birlikte dolu veya birlikte bos olmali
+ALTER TABLE public.bikes DROP CONSTRAINT IF EXISTS slot_station_consistency;
+ALTER TABLE public.bikes ADD CONSTRAINT slot_station_consistency CHECK (
+  (station_id IS NULL AND slot_number IS NULL)
+  OR (station_id IS NOT NULL AND slot_number IS NOT NULL)
 );
 
 -- ---------------------------------------------------------------------------
@@ -177,7 +187,7 @@ CREATE INDEX IF NOT EXISTS idx_rental_track_points_rental
   ON public.rental_track_points (rental_id, seq);
 
 -- ---------------------------------------------------------------------------
--- station_unlock_pending (ESP — ayrıntı: 05_station_lock.sql)
+-- station_unlock_pending (eski — geriye uyumluluk; yeni sistem station_slots kullanir)
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS public.station_unlock_pending (
   station_id uuid PRIMARY KEY REFERENCES public.stations (id) ON DELETE CASCADE,
@@ -185,6 +195,31 @@ CREATE TABLE IF NOT EXISTS public.station_unlock_pending (
   pending_lock boolean NOT NULL DEFAULT false,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- ---------------------------------------------------------------------------
+-- station_slots (NFC dock sistemi — her slot = bir Deneyap kart)
+-- Ayrintı: 09_nfc_dock.sql
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.station_slots (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  station_id uuid NOT NULL REFERENCES public.stations (id) ON DELETE CASCADE,
+  slot_number integer NOT NULL,
+  iot_device_id text NOT NULL UNIQUE,
+  pending_unlock boolean NOT NULL DEFAULT false,
+  pending_lock boolean NOT NULL DEFAULT false,
+  current_bike_id uuid REFERENCES public.bikes (id) ON DELETE SET NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (station_id, slot_number)
+);
+
+CREATE INDEX IF NOT EXISTS idx_station_slots_bike ON public.station_slots (current_bike_id);
+
+-- Istasyon slotunda yalnizca 1 aktif bisiklet (park)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_bikes_one_per_slot
+  ON public.bikes (station_id, slot_number)
+  WHERE station_id IS NOT NULL
+    AND slot_number IS NOT NULL
+    AND is_active = true;
 
 CREATE INDEX IF NOT EXISTS idx_rentals_user_status ON public.rentals (user_id, status);
 CREATE INDEX IF NOT EXISTS idx_bikes_station ON public.bikes (station_id);

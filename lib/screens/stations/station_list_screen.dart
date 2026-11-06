@@ -15,6 +15,7 @@ class _StationListScreenState extends State<StationListScreen> {
   List<StationModel> _stations = [];
   List<StationModel> _filtered = [];
   bool _isLoading = true;
+  String? _loadError;
   final _searchController = TextEditingController();
 
   @override
@@ -30,6 +31,12 @@ class _StationListScreenState extends State<StationListScreen> {
   }
 
   Future<void> _loadStations({bool forceRefresh = false}) async {
+    if (forceRefresh && mounted) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     try {
       final stations = await StationService().getAllStations(forceRefresh: forceRefresh);
       if (!mounted) return;
@@ -37,9 +44,14 @@ class _StationListScreenState extends State<StationListScreen> {
         _stations = stations;
         _filtered = stations;
         _isLoading = false;
+        _loadError = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _isLoading = false);
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = e.toString().replaceFirst('Exception: ', '');
+      });
     }
   }
 
@@ -132,7 +144,9 @@ class _StationListScreenState extends State<StationListScreen> {
             Expanded(
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
-                  : _filtered.isEmpty
+                  : _loadError != null
+                      ? _buildErrorState()
+                      : _filtered.isEmpty
                       ? _buildEmptyState()
                       : RefreshIndicator(
                           onRefresh: () => _loadStations(forceRefresh: true),
@@ -145,6 +159,41 @@ class _StationListScreenState extends State<StationListScreen> {
                             },
                           ),
                         ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.cloud_off_outlined, size: 56, color: Colors.grey.shade400),
+            const SizedBox(height: 16),
+            const Text(
+              'İstasyonlar yüklenemedi',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _loadError ?? '',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: () => _loadStations(forceRefresh: true),
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Tekrar dene'),
             ),
           ],
         ),

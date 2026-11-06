@@ -7,7 +7,12 @@ export async function GET() {
   if (!gate.ok) return gate.response;
 
   const admin = getServiceRoleClient();
-  const { data, error } = await admin.from("app_settings").select("*").limit(1).maybeSingle();
+  const { data, error } = await admin
+    .from("app_settings")
+    .select("*")
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

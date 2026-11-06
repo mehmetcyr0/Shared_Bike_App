@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/app_theme.dart';
@@ -35,6 +36,7 @@ class _TopUpScreenState extends State<TopUpScreen> {
   List<double> _quickAmounts = [25, 50, 100, 150, 200, 500];
   late final String _referenceCode = _genRef();
   AppSettings? _settings;
+  bool _settingsLoading = true;
 
   @override
   void initState() {
@@ -43,23 +45,30 @@ class _TopUpScreenState extends State<TopUpScreen> {
   }
 
   Future<void> _loadLimits() async {
-    final settings = await AppConfigService().getSettings(forceRefresh: true);
-    if (mounted) {
+    setState(() => _settingsLoading = true);
+    try {
+      final settings =
+          await AppConfigService().getSettings(forceRefresh: true);
+      if (!mounted) return;
       setState(() {
         _settings = settings;
         _minTopUp = settings.minTopUp;
         _maxTopUp = settings.maxTopUp;
-        _quickAmounts = _buildQuickAmounts(settings.minTopUp, settings.maxTopUp);
+        _quickAmounts =
+            _buildQuickAmounts(settings.minTopUp, settings.maxTopUp);
+        _settingsLoading = false;
       });
+    } catch (e, st) {
+      debugPrint('TopUp _loadLimits: $e\n$st');
+      if (!mounted) return;
+      setState(() => _settingsLoading = false);
     }
   }
 
   static List<double> _buildQuickAmounts(double min, double max) {
-    final candidates = [25, 50, 100, 150, 200, 500];
-    final list = candidates
-        .where((a) => a >= min && a <= max)
-        .cast<double>()
-        .toList();
+    const candidates = [25.0, 50.0, 100.0, 150.0, 200.0, 500.0];
+    final list =
+        candidates.where((a) => a >= min && a <= max).toList(growable: false);
     if (list.isEmpty) return [min, max];
     return list;
   }
@@ -256,12 +265,33 @@ class _TopUpScreenState extends State<TopUpScreen> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _kv('Alıcı',
-                      _settings?.topupRecipientName ?? SupabaseConfig.topupRecipientName),
-                  _kv('Banka',
-                      _settings?.topupBankName ?? SupabaseConfig.topupBankName),
-                  _kv('IBAN', _settings?.topupIban ?? SupabaseConfig.topupIban,
-                      copy: true),
+                  if (_settingsLoading)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child: SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
+                  else ...[
+                    _kv(
+                      'Alıcı',
+                      _settings?.displayRecipient ??
+                          SupabaseConfig.topupRecipientName,
+                    ),
+                    _kv(
+                      'Banka',
+                      _settings?.displayBank ?? SupabaseConfig.topupBankName,
+                    ),
+                    _kv(
+                      'IBAN',
+                      _settings?.displayIban ?? SupabaseConfig.topupIban,
+                      copy: true,
+                    ),
+                  ],
                   _kv('Referans', _referenceCode, copy: true),
                   const SizedBox(height: 6),
                   const Text(

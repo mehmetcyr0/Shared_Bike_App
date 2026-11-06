@@ -26,13 +26,13 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> _loadData() async {
-    final user = AuthService().currentUser;
-    if (user == null) return;
+    final userId = AuthService().authenticatedUserId;
+    if (userId == null) return;
 
     try {
       // RPC ile bakiye ve islemler (RLS engeli olmadan)
-      final balance = await BalanceService().getBalance(user.id);
-      final transactions = await BalanceService().getTransactions(user.id);
+      final balance = await BalanceService().getBalance(userId);
+      final transactions = await BalanceService().getTransactions(userId);
       if (!mounted) return;
       setState(() {
         _balance = balance;

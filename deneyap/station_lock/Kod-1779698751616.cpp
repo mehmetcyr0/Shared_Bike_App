@@ -1,50 +1,64 @@
 /**
- * Binelim — istasyon kilidi
- * Deneyap Kart  |  28BYJ-48 + ULN2003  |  Pinler: D12 D13 D14 D15
+ * Binelim — NFC Dock Istasyon Kilidi
+ * Deneyap Kart | 28BYJ-48 + ULN2003 | RC522 NFC Okuyucu
  *
- * Kiralama başlangıcı : station_queue_unlock -> poll unlock:true  -> motor aç  (UNLOCK_DIRECTION)
- * İade / bitiş         : station_queue_lock  -> poll lock:true    -> motor kapat (LOCK_DIRECTION)
+ * Her slot icin bir Deneyap kart:
+ *   - Step motor: kilidi ac/kapa
+ *   - RC522: bisiklet NFC etiketini oku
  *
- * Kütüphane: ArduinoJson  (Araçlar > Kütüphane Yöneticisi)
+ * Akis:
+ *   Kiralama baslangici: Uygulama -> start_rental -> pending_unlock=true
+ *                        Deneyap poll -> unlock:true -> motor ac
+ *   Iade: Bisiklet slota konur -> RC522 NFC UID okur
+ *         Deneyap -> station_nfc_return POST -> kiralama biter + lock:true -> motor kapa
+ *
+ * Kutuphane: ArduinoJson, MFRC522 (SPI)
  *
  * Seri komutlar (115200 baud):
- *   SCAN      — çevredeki WiFi ağlarını listeler
- *   MOTORTEST — bobin / LED testi
- *   SPIN      — 1 tam tur (API gerektirmez)
- *   LOCK      — kilitle yönüne döndür
+ *   SCAN      — WiFi tarama
+ *   MOTORTEST — bobin testi
+ *   SPIN      — 1 tam tur
+ *   LOCK      — kilitle yonune dondur
+ *   UNLOCK    — ac yonune dondur (test)
+ *   NFCTEST   — RC522 kart okuma testi (bekle ve oku)
  */
 
 // ─────────────────────────────────────────────
-//  KÜTÜPHANELEar
+//  KUTUPHANELER
 // ─────────────────────────────────────────────
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <SPI.h>
+#include <MFRC522.h>
 #include <cstring>
+#include <stdarg.h>
 
 #if defined(ARDUINO_ARCH_ESP32)
   #include <esp_wifi.h>
 #endif
 
 // ─────────────────────────────────────────────
-//  GİZLİ BİLGİLER  ← kendi değerlerinizi yazın
+//  GIZLI BILGILER  ← kendi degerlerinizi yazin
 // ─────────────────────────────────────────────
-#define WIFI_SSID           "TurkTelekom_ZTB471_2.4GHz"
-#define WIFI_PASSWORD       "Semihkalpsefa"
+#define WIFI_SSID             "TurkTelekom_ZTB471_2.4GHz"
+#define WIFI_PASSWORD         "Semihkalpsefa"
 
-
-#define SUPABASE_URL        "https://uapcvukdrwwzrhpfwltv.supabase.co"
-#define SUPABASE_ANON_KEY   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhcGN2dWtkcnd3enJocGZ3bHR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0ODQ3MDMsImV4cCI6MjA4ODA2MDcwM30.BRnisWulfNuLeuR52NZ4RE59a0kfGWXPIpZ9iWi356c"
+#define SUPABASE_URL          "https://uapcvukdrwwzrhpfwltv.supabase.co"
+#define SUPABASE_ANON_KEY     "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVhcGN2dWtkcnd3enJocGZ3bHR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0ODQ3MDMsImV4cCI6MjA4ODA2MDcwM30.BRnisWulfNuLeuR52NZ4RE59a0kfGWXPIpZ9iWi356c"
 
 /** Bu istasyonun UUID'si — Supabase stations.id */
-#define STATION_ID          "11111111-1111-1111-1111-111111111102"
+#define STATION_ID            "11111111-1111-1111-1111-111111111102"
 
-/** stations.iot_device_id ile birebir aynı */
-#define STATION_DEVICE_SECRET "IOT-MUS-002"
+/** Bu slotun numarasi (1, 2, 3...) */
+#define SLOT_NUMBER           1
+
+/** station_slots.iot_device_id ile birebir ayni */
+#define DEVICE_SECRET         "SLOT-MUS-002-01"
 
 // ─────────────────────────────────────────────
-//  PIN TANIMI  (Deneyap Kart: D12 D13 D14 D15)
+//  STEP MOTOR PINLERI (Deneyap: D12 D13 D14 D15)
 // ─────────────────────────────────────────────
 #define PIN_IN1  D12
 #define PIN_IN2  D13
@@ -52,19 +66,21 @@
 #define PIN_IN4  D15
 
 // ─────────────────────────────────────────────
+//  RC522 NFC PINLERI (SPI)
+// ─────────────────────────────────────────────
+#define RC522_SS_PIN   D8   // GPIO 21
+#define RC522_RST_PIN  D4   // GPIO 26
+
+// ─────────────────────────────────────────────
 //  MOTOR AYARLARI
 // ─────────────────────────────────────────────
-
-// 1 = HALF STEP (28BYJ-48 için daha stabil)
 #define MOTOR_USE_HALF_STEP   1
-
 #define STEP_DELAY_FULL_MS   10
 #define STEP_DELAY_HALF_MS    8
 
 #define FULL_STEPS_PER_REV  2048
 #define HALF_STEPS_PER_REV  2048
 
-// Kilit açma/kapama miktarı: 1/2 = yarım tur
 #define UNLOCK_REV_NUMERATOR    1
 #define UNLOCK_REV_DENOMINATOR  2
 
@@ -78,27 +94,26 @@
 #define LOCK_DIRECTION    (-1)
 
 // ─────────────────────────────────────────────
-//  SİSTEM AYARLARI
+//  SISTEM AYARLARI
 // ─────────────────────────────────────────────
-#define API_POLL_INTERVAL_MS     1500
+#define API_POLL_INTERVAL_MS     2000
+#define NFC_CHECK_INTERVAL_MS     300
+#define NFC_COOLDOWN_MS          5000
 #define UNLOCK_DEBOUNCE_MS       4000
 #define HTTP_TIMEOUT_MS         15000
 #define WIFI_CONNECT_TIMEOUT_MS 45000
 #define WIFI_DNS_TEST_HOST      "uapcvukdrwwzrhpfwltv.supabase.co"
 
-// Açılışta bobin testi (0 = kapat)
-#define MOTOR_BOOT_COIL_TEST   1
+#define MOTOR_BOOT_COIL_TEST    1
 #define MOTOR_BOOT_TEST_HOLD_MS 200
 
-// Demo mod: 0 = API modu, 1 = Seri "UNLOCK" komutu ile test
-#define DEMO_MODE_UNLOCK       0
-
-// Otomatik kilitleme: 0 = kapalı
-#define AUTO_RELATCH_AFTER_MS  0
+#define DEMO_MODE               0
 
 // ─────────────────────────────────────────────
-//  STEP SEKANS TABLOLARI
+//  GLOBAL NESNELER
 // ─────────────────────────────────────────────
+MFRC522 mfrc522(RC522_SS_PIN, RC522_RST_PIN);
+
 static const uint8_t kPins[4] = { PIN_IN1, PIN_IN2, PIN_IN3, PIN_IN4 };
 
 static const uint8_t HALF_STEP_SEQ[8][4] = {
@@ -114,7 +129,27 @@ static int8_t g_halfPhase = 0;
 static int8_t g_fullPhase = 0;
 
 // ─────────────────────────────────────────────
-//  MOTOR YARDIMCI FONKSİYONLAR
+//  SERI LOG (115200 baud — DENEYAP Seri Monitör)
+// ─────────────────────────────────────────────
+static void logEvent(const char* tag, const char* msg) {
+  Serial.printf("[%lu ms] [%s] %s\n", millis(), tag, msg);
+}
+
+static void logEvent(const char* tag, const String& msg) {
+  Serial.printf("[%lu ms] [%s] %s\n", millis(), tag, msg.c_str());
+}
+
+static void logEventf(const char* tag, const char* fmt, ...) {
+  char buf[160];
+  va_list args;
+  va_start(args, fmt);
+  vsnprintf(buf, sizeof(buf), fmt, args);
+  va_end(args);
+  Serial.printf("[%lu ms] [%s] %s\n", millis(), tag, buf);
+}
+
+// ─────────────────────────────────────────────
+//  MOTOR YARDIMCI
 // ─────────────────────────────────────────────
 static void motorResetPhases() { g_halfPhase = 0; g_fullPhase = 0; }
 
@@ -128,9 +163,7 @@ static void motorOff() {
 
 static void motorCoilLedTest() {
   Serial.println(F("[Motor] Bobin testi: IN1->IN2->IN3->IN4"));
-  const uint8_t wave[4][4] = {
-    {1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}
-  };
+  const uint8_t wave[4][4] = {{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}};
   for (int r = 0; r < 2; r++) {
     for (int i = 0; i < 4; i++) {
       motorApplyPattern(wave[i]);
@@ -187,45 +220,34 @@ static void motorSpinTest() {
   Serial.println(F("[Motor] SPIN bitti."));
 }
 
-// ─────────────────────────────────────────────
-//  KİLİT SEKANS
-// ─────────────────────────────────────────────
 static void performUnlockSequence() {
   motorResetPhases();
-#if MOTOR_USE_HALF_STEP
-  const uint32_t nSteps  = STEPS_FOR_45_HALF;
-  const uint32_t msPerStep = STEP_DELAY_HALF_MS;
-#else
-  const uint32_t nSteps  = STEPS_FOR_45_FULL;
-  const uint32_t msPerStep = STEP_DELAY_FULL_MS;
-#endif
-  Serial.printf("[Kilit] Açılıyor — ~%lu ms, %lu adım\n",
-                (unsigned long)(nSteps * msPerStep), (unsigned long)nSteps);
+  logEvent("KILIT", "Kilit ACILIYOR (unlock)...");
   rotateDegrees45(UNLOCK_DIRECTION);
   motorOff();
-
-#if AUTO_RELATCH_AFTER_MS > 0
-  Serial.printf("[Kilit] %lu ms sonra relatch\n", (unsigned long)AUTO_RELATCH_AFTER_MS);
-  delay(AUTO_RELATCH_AFTER_MS);
-  Serial.println(F("[Kilit] Relatch..."));
-  rotateDegrees45(LOCK_DIRECTION);
-  motorOff();
-#endif
+  logEvent("KILIT", "Kilit ACILDI — bisiklet cekilebilir.");
 }
 
 static void performLockSequence() {
   motorResetPhases();
-#if MOTOR_USE_HALF_STEP
-  const uint32_t nSteps  = STEPS_FOR_45_HALF;
-  const uint32_t msPerStep = STEP_DELAY_HALF_MS;
-#else
-  const uint32_t nSteps  = STEPS_FOR_45_FULL;
-  const uint32_t msPerStep = STEP_DELAY_FULL_MS;
-#endif
-  Serial.printf("[Kilit] Kapanıyor — ~%lu ms, %lu adım\n",
-                (unsigned long)(nSteps * msPerStep), (unsigned long)nSteps);
+  logEvent("KILIT", "Kilit KAPANIYOR (lock)...");
   rotateDegrees45(LOCK_DIRECTION);
   motorOff();
+  logEvent("KILIT", "Kilit KAPANDI.");
+}
+
+// ─────────────────────────────────────────────
+//  NFC YARDIMCI
+// ─────────────────────────────────────────────
+static String uidToHexString(byte *uid, byte size) {
+  String s = "";
+  for (byte i = 0; i < size; i++) {
+    if (i > 0) s += ":";
+    if (uid[i] < 0x10) s += "0";
+    s += String(uid[i], HEX);
+  }
+  s.toUpperCase();
+  return s;
 }
 
 // ─────────────────────────────────────────────
@@ -233,20 +255,20 @@ static void performLockSequence() {
 // ─────────────────────────────────────────────
 static const char* wifiStatusMessage(wl_status_t s) {
   switch (s) {
-    case WL_IDLE_STATUS:    return "Beklemede";
-    case WL_NO_SSID_AVAIL:  return "SSID bulunamadı (yanlış isim / sadece 5 GHz?)";
-    case WL_SCAN_COMPLETED: return "Tarama bitti";
-    case WL_CONNECTED:      return "Bağlı";
-    case WL_CONNECT_FAILED: return "Bağlantı başarısız (şifre/router)";
-    case WL_CONNECTION_LOST:return "Bağlantı koptu";
-    case WL_DISCONNECTED:   return "Kopuk";
-    default:                return "Bilinmeyen durum";
+    case WL_IDLE_STATUS:     return "Beklemede";
+    case WL_NO_SSID_AVAIL:   return "SSID bulunamadi";
+    case WL_SCAN_COMPLETED:  return "Tarama bitti";
+    case WL_CONNECTED:       return "Bagli";
+    case WL_CONNECT_FAILED:  return "Baglanti basarisiz";
+    case WL_CONNECTION_LOST: return "Baglanti koptu";
+    case WL_DISCONNECTED:    return "Kopuk";
+    default:                 return "Bilinmeyen";
   }
 }
 
 #if defined(ARDUINO_ARCH_ESP32)
 static void wifiApplyStationOptions() {
-  WiFi.setHostname("binelim-station");
+  WiFi.setHostname("binelim-slot");
   WiFi.setAutoReconnect(true);
 #if defined(WIFI_POWER_19_5dBm)
   WiFi.setTxPower(WIFI_POWER_19_5dBm);
@@ -255,18 +277,17 @@ static void wifiApplyStationOptions() {
   co.cc[0] = 'T'; co.cc[1] = 'R'; co.cc[2] = 0;
   co.schan = 1; co.nchan = 13;
   co.policy = WIFI_COUNTRY_POLICY_AUTO;
-  esp_err_t er = esp_wifi_set_country(&co);
-  if (er != ESP_OK) Serial.printf("[WiFi] esp_wifi_set_country hata: %d\n", (int)er);
+  esp_wifi_set_country(&co);
 }
 #else
 static void wifiApplyStationOptions() {}
 #endif
 
 static void wifiPrintScanAndHint() {
-  Serial.println(F("\n[WiFi] Taranıyor..."));
+  Serial.println(F("\n[WiFi] Taraniyor..."));
   WiFi.mode(WIFI_STA);
   int n = WiFi.scanNetworks(false, true);
-  Serial.printf("[WiFi] Görünen ağ: %d\n", n);
+  Serial.printf("[WiFi] Gorunen ag: %d\n", n);
   String want = String(WIFI_SSID);
   bool found = false;
   for (int i = 0; i < n; i++) {
@@ -275,21 +296,9 @@ static void wifiPrintScanAndHint() {
     Serial.printf("  [%2d] %-32s  ch:%2d  RSSI:%4d\n",
                   i+1, ssid.c_str(), WiFi.channel(i), WiFi.RSSI(i));
   }
-  if (n <= 0)
-    Serial.println(F("[WiFi] Hiç ağ yok — anten, güç, mesafe."));
-  else if (!found)
+  if (!found && n > 0)
     Serial.printf("[WiFi] SSID listede YOK: \"%s\"\n", WIFI_SSID);
-  else
-    Serial.println(F("[WiFi] SSID var ama bağlanamıyor — şifre, WPA2/WPA3, MAC filtresi."));
   WiFi.scanDelete();
-}
-
-static void wifiPrintDnsTest() {
-  IPAddress ip;
-  if (WiFi.hostByName(WIFI_DNS_TEST_HOST, ip))
-    Serial.printf("[Net] DNS OK: %s -> %s\n", WIFI_DNS_TEST_HOST, ip.toString().c_str());
-  else
-    Serial.println(F("[Net] DNS çözülemedi — internet/DNS engelli olabilir."));
 }
 
 static bool wifiConnectBlocking(uint32_t timeoutMs, bool printDots, bool scanOnFail) {
@@ -298,34 +307,21 @@ static bool wifiConnectBlocking(uint32_t timeoutMs, bool printDots, bool scanOnF
   wifiApplyStationOptions();
   WiFi.disconnect(true);
   delay(150);
-  Serial.printf("[WiFi] SSID: \"%s\" (şifre uzunluğu: %u)\n",
-                WIFI_SSID, (unsigned)strlen(WIFI_PASSWORD));
+  Serial.printf("[WiFi] SSID: \"%s\"\n", WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   unsigned long t0 = millis();
-  wl_status_t last = WL_IDLE_STATUS;
   while (WiFi.status() != WL_CONNECTED && millis() - t0 < timeoutMs) {
     delay(400);
     if (printDots) Serial.print('.');
-    wl_status_t st = WiFi.status();
-    if (st != last) {
-      last = st;
-      Serial.printf("\n[WiFi] Durum: %s (%d)\n", wifiStatusMessage(st), (int)st);
-    }
   }
   if (WiFi.status() == WL_CONNECTED) {
-    Serial.printf("\n[WiFi] IP: %s  Gateway: %s  RSSI: %d dBm\n",
-                  WiFi.localIP().toString().c_str(),
-                  WiFi.gatewayIP().toString().c_str(), WiFi.RSSI());
-    wifiPrintDnsTest();
+    Serial.printf("\n[WiFi] IP: %s  RSSI: %d dBm\n",
+                  WiFi.localIP().toString().c_str(), WiFi.RSSI());
     return true;
   }
-  Serial.printf("\n[WiFi] Zaman aşımı: %s (%d)\n",
-                wifiStatusMessage(WiFi.status()), (int)WiFi.status());
-  if (scanOnFail) {
-    wifiPrintScanAndHint();
-    Serial.println(F("[WiFi] İpucu: Telefon kişisel erişim noktası (2.4 GHz) ile deneyin."));
-  }
+  Serial.printf("\n[WiFi] Zaman asimi: %s\n", wifiStatusMessage(WiFi.status()));
+  if (scanOnFail) wifiPrintScanAndHint();
   return false;
 }
 
@@ -337,16 +333,17 @@ static bool ensureWifi(String& errOut) {
 }
 
 // ─────────────────────────────────────────────
-//  API POLL
+//  API: SLOT POLL (unlock/lock bayragi)
 // ─────────────────────────────────────────────
-static bool pollMotorActionsFromApi(bool& unlockOut, bool& lockOut, String& errOut) {
-  unlockOut = false; lockOut = false;
+static bool apiSlotPoll(bool& unlockOut, bool& lockOut, String& errOut) {
+  unlockOut = false;
+  lockOut = false;
   if (!ensureWifi(errOut)) return false;
 
   WiFiClientSecure client;
   client.setInsecure();
   HTTPClient http;
-  String url = String(SUPABASE_URL) + "/rest/v1/rpc/station_poll_unlock";
+  String url = String(SUPABASE_URL) + "/rest/v1/rpc/station_slot_poll";
   if (!http.begin(client, url)) { errOut = "HTTP begin failed"; return false; }
 
   http.addHeader("Content-Type",  "application/json");
@@ -355,8 +352,9 @@ static bool pollMotorActionsFromApi(bool& unlockOut, bool& lockOut, String& errO
   http.setTimeout(HTTP_TIMEOUT_MS);
 
   StaticJsonDocument<384> req;
-  req["p_station_id"]     = STATION_ID;
-  req["p_device_secret"]  = STATION_DEVICE_SECRET;
+  req["p_station_id"]    = STATION_ID;
+  req["p_slot_number"]   = SLOT_NUMBER;
+  req["p_device_secret"] = DEVICE_SECRET;
   String body;
   serializeJson(req, body);
 
@@ -366,7 +364,7 @@ static bool pollMotorActionsFromApi(bool& unlockOut, bool& lockOut, String& errO
 
   if (code != 200) { errOut = "HTTP " + String(code) + " " + payload; return false; }
 
-  StaticJsonDocument<160> res;
+  StaticJsonDocument<256> res;
   DeserializationError e = deserializeJson(res, payload);
   if (e) { errOut = String("JSON: ") + e.c_str(); return false; }
 
@@ -376,16 +374,82 @@ static bool pollMotorActionsFromApi(bool& unlockOut, bool& lockOut, String& errO
 }
 
 // ─────────────────────────────────────────────
+//  API: NFC RETURN (bisiklet iade)
+// ─────────────────────────────────────────────
+static bool apiNfcReturn(const String& nfcUid, bool& lockOut, String& errOut) {
+  lockOut = false;
+  if (!ensureWifi(errOut)) return false;
+
+  WiFiClientSecure client;
+  client.setInsecure();
+  HTTPClient http;
+  String url = String(SUPABASE_URL) + "/rest/v1/rpc/station_nfc_return";
+  if (!http.begin(client, url)) { errOut = "HTTP begin failed"; return false; }
+
+  http.addHeader("Content-Type",  "application/json");
+  http.addHeader("apikey",        SUPABASE_ANON_KEY);
+  http.addHeader("Authorization", String("Bearer ") + SUPABASE_ANON_KEY);
+  http.setTimeout(HTTP_TIMEOUT_MS);
+
+  StaticJsonDocument<384> req;
+  req["p_station_id"]    = STATION_ID;
+  req["p_slot_number"]   = SLOT_NUMBER;
+  req["p_device_secret"] = DEVICE_SECRET;
+  req["p_nfc_uid"]       = nfcUid;
+  String body;
+  serializeJson(req, body);
+
+  int code = http.POST(body);
+  String payload = http.getString();
+  http.end();
+
+  if (code != 200) { errOut = "HTTP " + String(code) + " " + payload; return false; }
+
+  StaticJsonDocument<512> res;
+  DeserializationError e = deserializeJson(res, payload);
+  if (e) { errOut = String("JSON: ") + e.c_str(); return false; }
+
+  bool success = res["success"].as<bool>();
+  if (!success) {
+    const char* error = res["error"] | "unknown";
+    errOut = String("API: ") + error;
+    return false;
+  }
+
+  lockOut = res["lock"].as<bool>();
+
+  bool rentalEnded = res["rental_ended"] | false;
+  bool alreadyParked = res["already_parked"] | false;
+  if (rentalEnded) {
+    float price = res["total_price"] | 0.0f;
+    int minutes = res["minutes"] | 0;
+    logEventf("NFC", "Sunucu: kiralama bitti — %d dk, %.2f TL", minutes, price);
+  } else if (alreadyParked) {
+    logEvent("NFC", "Sunucu: bisiklet zaten bu slotta — kilit hareketi yok.");
+  } else {
+    logEvent("NFC", "Sunucu: bisiklet park edildi (aktif kiralama yoktu).");
+  }
+
+  return true;
+}
+
+// ─────────────────────────────────────────────
 //  DEBOUNCE
 // ─────────────────────────────────────────────
-static unsigned long g_lastUnlockMs      = 0;
-static unsigned long g_lastPollErrLogMs  = 0;
+static unsigned long g_lastMotorMs     = 0;
+static unsigned long g_lastPollErrMs   = 0;
+static unsigned long g_lastNfcMs       = 0;
+static String        g_lastNfcUid      = "";
 
-static bool debounceOk() {
-  if (g_lastUnlockMs == 0) return true;
-  return (millis() - g_lastUnlockMs >= UNLOCK_DEBOUNCE_MS);
+static bool motorDebounceOk() {
+  if (g_lastMotorMs == 0) return true;
+  return (millis() - g_lastMotorMs >= UNLOCK_DEBOUNCE_MS);
 }
-static void markUnlockDone() { g_lastUnlockMs = millis(); }
+
+static bool nfcCooldownOk(const String& uid) {
+  if (uid == g_lastNfcUid && millis() - g_lastNfcMs < NFC_COOLDOWN_MS) return false;
+  return true;
+}
 
 // ─────────────────────────────────────────────
 //  SETUP
@@ -394,19 +458,14 @@ void setup() {
   Serial.begin(115200);
   delay(200);
 
-  Serial.println(F("=== Binelim İstasyon Kilidi ==="));
-  Serial.println(F("[Motor] ULN2003 VMOT/+5V pinine harici 5V DC bağlayın."));
-  Serial.println(F("[Motor] Tüm GND'ler ortak olmalı."));
-  Serial.printf("[Motor] GPIO IN1..IN4 = D12 D13 D14 D15\n");
+  Serial.println(F("=== Binelim NFC Dock Istasyon Kilidi ==="));
+  Serial.println(F("Seri Monitör: 115200 baud"));
+  logEventf("Config", "STATION_ID=%s", STATION_ID);
+  logEventf("Config", "SLOT_NUMBER=%d", SLOT_NUMBER);
+  logEventf("Config", "DEVICE_SECRET=%s", DEVICE_SECRET);
+  Serial.println();
 
-#if MOTOR_USE_HALF_STEP
-  Serial.printf("[Motor] Yarım adım: %u adım, delay=%d ms\n",
-                (unsigned)STEPS_FOR_45_HALF, STEP_DELAY_HALF_MS);
-#else
-  Serial.printf("[Motor] Tam adım: %u adım, delay=%d ms\n",
-                (unsigned)STEPS_FOR_45_FULL, STEP_DELAY_FULL_MS);
-#endif
-
+  // Motor pinleri
   for (uint8_t i = 0; i < 4; i++) pinMode(kPins[i], OUTPUT);
   motorOff();
 
@@ -414,83 +473,152 @@ void setup() {
   motorCoilLedTest();
 #endif
 
-#if !DEMO_MODE_UNLOCK
-  Serial.println(F("\n=== WiFi (yalnızca 2.4 GHz) ==="));
+  // RC522 baslat
+  SPI.begin();
+  mfrc522.PCD_Init();
+  delay(50);
+  byte v = mfrc522.PCD_ReadRegister(MFRC522::VersionReg);
+  if (v == 0x00 || v == 0xFF) {
+    Serial.println(F("[NFC] RC522 BULUNAMADI! SPI kablo baglantilarini kontrol edin."));
+  } else {
+    Serial.printf("[NFC] RC522 OK (versiyon: 0x%02X)\n", v);
+  }
+
+  // WiFi
+#if !DEMO_MODE
+  Serial.println(F("\n=== WiFi (yalnizca 2.4 GHz) ==="));
   if (!wifiConnectBlocking(WIFI_CONNECT_TIMEOUT_MS, true, true))
-    Serial.println(F("[WiFi] Başlangıçta bağlanamadı; döngü içinde yeniden denenecek."));
-  Serial.println(F("API poll: station_poll_unlock"));
-  Serial.println(F("Seri: SCAN | MOTORTEST | SPIN | LOCK"));
-  Serial.printf("[Config] STATION_ID: %s\n", STATION_ID);
+    Serial.println(F("[WiFi] Baslangicta baglananamadi; dongu icinde denenecek."));
+  Serial.println(F("\nSeri: SCAN | MOTORTEST | SPIN | LOCK | UNLOCK | NFCTEST"));
 #else
-  Serial.println(F("DEMO_MODE_UNLOCK: Seri UNLOCK / LOCK ile test"));
+  Serial.println(F("DEMO_MODE: Seri UNLOCK/LOCK/NFCTEST ile test"));
 #endif
 }
 
 // ─────────────────────────────────────────────
 //  LOOP
 // ─────────────────────────────────────────────
-static unsigned long g_lastPollMs            = 0;
-static unsigned long g_lastUnlockFalseHintMs = 0;
+static unsigned long g_lastPollMs     = 0;
+static unsigned long g_lastNfcCheckMs = 0;
+static unsigned long g_lastHintMs     = 0;
 
 void loop() {
-  // Seri komutlar
+  // --- Seri komutlar ---
   while (Serial.available()) {
     String cmd = Serial.readStringUntil('\n');
     cmd.trim(); cmd.replace("\r","");
     if (cmd.length() == 0) continue;
     cmd.toUpperCase();
 
-    if (cmd == "SCAN")                        wifiPrintScanAndHint();
-    if (cmd == "MOTORTEST" || cmd == "LEDTEST") motorCoilLedTest();
-    if (cmd == "SPIN")                        motorSpinTest();
-    if (cmd == "RELATCH" || cmd == "LOCK" || cmd == "KILIT") {
-      Serial.println(F("[Test] LOCK (bırak yönü)"));
-      rotateDegrees45(LOCK_DIRECTION);
-      motorOff();
+    if (cmd == "SCAN")                             wifiPrintScanAndHint();
+    if (cmd == "MOTORTEST" || cmd == "LEDTEST")    motorCoilLedTest();
+    if (cmd == "SPIN")                             motorSpinTest();
+    if (cmd == "LOCK" || cmd == "KILIT") {
+      logEvent("TEST", "Manuel LOCK komutu");
+      performLockSequence();
     }
-#if DEMO_MODE_UNLOCK
     if (cmd == "UNLOCK") {
-      Serial.println(F("[Test] UNLOCK (kirala yönü)"));
+      logEvent("TEST", "Manuel UNLOCK komutu");
       performUnlockSequence();
     }
-#endif
+    if (cmd == "NFCTEST") {
+      logEvent("NFC", "Kart okuma bekleniyor (5 sn)...");
+      unsigned long t0 = millis();
+      bool read = false;
+      while (millis() - t0 < 5000) {
+        if (mfrc522.PICC_IsNewCardPresent() && mfrc522.PICC_ReadCardSerial()) {
+          String uid = uidToHexString(mfrc522.uid.uidByte, mfrc522.uid.size);
+          logEventf("NFC", "UID okundu: %s (byte: %d)", uid.c_str(), mfrc522.uid.size);
+          mfrc522.PICC_HaltA();
+          mfrc522.PCD_StopCrypto1();
+          read = true;
+          break;
+        }
+        delay(100);
+      }
+      if (!read) logEvent("NFC", "5 sn icinde kart okunamadi.");
+    }
   }
 
-#if DEMO_MODE_UNLOCK
+#if DEMO_MODE
   return;
-#else
-  unsigned long now = millis();
-  if (now - g_lastPollMs < API_POLL_INTERVAL_MS) return;
-  g_lastPollMs = now;
-
-  bool unlock = false, lock = false;
-  String err;
-  if (!pollMotorActionsFromApi(unlock, lock, err)) {
-    if (now - g_lastPollErrLogMs > 30000) {
-      Serial.println(String("[Poll] ") + err);
-      g_lastPollErrLogMs = now;
-    }
-    return;
-  }
-
-  if (!unlock && !lock) {
-    if (now - g_lastUnlockFalseHintMs > 45000) {
-      Serial.println(F("[Poll] unlock=false lock=false — Kuyruk boş veya STATION_ID/SECRET yanlış."));
-      g_lastUnlockFalseHintMs = now;
-    }
-    return;
-  }
-
-  if (!debounceOk()) { Serial.println(F("[Poll] Debounce")); return; }
-
-  if (unlock) {
-    Serial.println(F("[API] Kilit açılıyor"));
-    performUnlockSequence();
-    markUnlockDone();
-  } else if (lock) {
-    Serial.println(F("[API] Kilit kapanıyor"));
-    performLockSequence();
-    markUnlockDone();
-  }
 #endif
+
+  unsigned long now = millis();
+
+  // --- NFC OKUMA (her 300ms kontrol) ---
+  if (now - g_lastNfcCheckMs >= NFC_CHECK_INTERVAL_MS) {
+    g_lastNfcCheckMs = now;
+
+    if (mfrc522.PICC_IsNewCardPresent() && mfrc522.PICC_ReadCardSerial()) {
+      String uid = uidToHexString(mfrc522.uid.uidByte, mfrc522.uid.size);
+      mfrc522.PICC_HaltA();
+      mfrc522.PCD_StopCrypto1();
+
+      Serial.println(F("----------------------------------------"));
+      logEventf("NFC", "UID okundu: %s (slot %d)", uid.c_str(), SLOT_NUMBER);
+      Serial.println(F("----------------------------------------"));
+
+      if (nfcCooldownOk(uid)) {
+        g_lastNfcUid = uid;
+        g_lastNfcMs = now;
+
+        logEventf("NFC", "Supabase'e gonderiliyor (station_nfc_return)...");
+        String err;
+        bool shouldLock = false;
+        if (apiNfcReturn(uid, shouldLock, err)) {
+          if (shouldLock) {
+            logEvent("NFC", "Sunucu: iade kabul edildi — kilit kapatilacak.");
+            logEvent("KILIT", "Bisiklet birakildi — kilit kapatiliyor.");
+            performLockSequence();
+            g_lastMotorMs = millis();
+          } else {
+            logEvent("NFC", "Sunucu: OK — kilit zaten kapali / hareket gerekmiyor.");
+          }
+        } else {
+          logEventf("NFC", "HATA — UID=%s | %s", uid.c_str(), err.c_str());
+        }
+      } else {
+        logEventf("NFC", "Cooldown — UID=%s tekrar okundu, atlaniyor.", uid.c_str());
+      }
+    }
+  }
+
+  // --- API POLL (unlock/lock bayragi) ---
+  if (now - g_lastPollMs >= API_POLL_INTERVAL_MS) {
+    g_lastPollMs = now;
+
+    bool unlock = false, lock = false;
+    String err;
+    if (!apiSlotPoll(unlock, lock, err)) {
+      if (now - g_lastPollErrMs > 30000) {
+        logEventf("Poll", "HATA: %s", err.c_str());
+        g_lastPollErrMs = now;
+      }
+      return;
+    }
+
+    if (!unlock && !lock) {
+      if (now - g_lastHintMs > 60000) {
+        logEvent("Poll", "Kuyruk bos (unlock=false, lock=false).");
+        g_lastHintMs = now;
+      }
+      return;
+    }
+
+    if (!motorDebounceOk()) {
+      logEvent("Poll", "Debounce — motor komutu atlandi.");
+      return;
+    }
+
+    if (unlock) {
+      logEvent("Poll", "unlock=true — kiralama basladi, kilit aciliyor.");
+      performUnlockSequence();
+      g_lastMotorMs = millis();
+    } else if (lock) {
+      logEvent("Poll", "lock=true — kilit kapatiliyor.");
+      performLockSequence();
+      g_lastMotorMs = millis();
+    }
+  }
 }

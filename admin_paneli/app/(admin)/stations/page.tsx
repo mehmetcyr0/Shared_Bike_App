@@ -2,6 +2,8 @@ import { getServiceRoleClient } from "@/lib/supabase/admin";
 import { StationCreateForm } from "@/components/StationCreateForm";
 import { SyncStationsButton } from "@/components/SyncStationsButton";
 import { DeleteStationButton } from "@/components/DeleteStationButton";
+import { PageHeader, CountBadge } from "@/components/ui/PageHeader";
+import { DataTable, Thead, Th, Tbody, Td, Tr, EmptyRow, ErrorCard } from "@/components/ui/DataTable";
 
 type Station = {
   id: string;
@@ -19,71 +21,118 @@ export default async function StationsPage() {
   const admin = getServiceRoleClient();
   const { data, error } = await admin.from("stations").select("*").order("name", { ascending: true });
 
-  if (error) return <p className="text-red-600 bg-red-50 p-4 rounded-xl">{error.message}</p>;
+  if (error) return <ErrorCard message={error.message} />;
 
   const stations = (data ?? []) as Station[];
+  const onlineCount = stations.filter((s) => s.iot_status === "online").length;
 
   return (
-    <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[var(--foreground)]">İstasyonlar</h1>
-          <p className="text-sm text-[var(--text-secondary)]">{stations.length} istasyon kayıtlı</p>
-        </div>
-        <SyncStationsButton />
+    <div className="mx-auto max-w-6xl space-y-6">
+      <PageHeader
+        label="Altyapı yönetimi"
+        title="İstasyonlar"
+        description="Bisiklet istasyonlarını ve IoT cihaz durumlarını yönetin"
+        badge={<CountBadge count={stations.length} label="istasyon" />}
+        action={<SyncStationsButton />}
+      />
+
+      {/* Özet */}
+      <div className="grid grid-cols-3 gap-4">
+        {[
+          { label: "Toplam", value: stations.length, color: "text-[var(--foreground)]", bg: "bg-[var(--card)]" },
+          { label: "Çevrimiçi", value: onlineCount, color: "text-[var(--primary)]", bg: "bg-[var(--sidebar-active)]" },
+          {
+            label: "Toplam slot",
+            value: stations.reduce((a, s) => a + s.total_slots, 0),
+            color: "text-blue-700",
+            bg: "bg-blue-50",
+          },
+        ].map((s) => (
+          <div key={s.label} className={`rounded-2xl border border-[var(--border)] ${s.bg} px-5 py-4 shadow-sm`}>
+            <p className={`text-2xl font-bold tabular-nums ${s.color}`}>{s.value}</p>
+            <p className="mt-0.5 text-xs font-medium text-[var(--text-secondary)]">{s.label}</p>
+          </div>
+        ))}
       </div>
 
       <StationCreateForm />
 
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-white shadow-sm">
-        <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-[var(--border)] text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wide">
-            <tr className="bg-[var(--background)]">
-              <th className="px-4 py-3">Ad / Adres</th>
-              <th className="px-4 py-3">Konum</th>
-              <th className="px-4 py-3">Slot / Müsait</th>
-              <th className="px-4 py-3">IoT</th>
-              <th className="px-4 py-3" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border)]">
-            {stations.map((s) => (
-              <tr key={s.id} className="hover:bg-[var(--background)] transition-colors">
-                <td className="px-4 py-3">
+      <DataTable>
+        <Thead>
+          <Th>İstasyon</Th>
+          <Th>Konum</Th>
+          <Th>Kapasite</Th>
+          <Th>IoT Cihaz</Th>
+          <Th className="text-right" />
+        </Thead>
+        <Tbody>
+          {stations.length === 0 && <EmptyRow cols={5} message="Henüz istasyon eklenmedi" />}
+          {stations.map((s) => {
+            const ratio = s.total_slots > 0 ? s.available_bikes / s.total_slots : 0;
+            const barColor =
+              ratio > 0.5
+                ? "var(--primary)"
+                : ratio > 0.2
+                ? "var(--warning)"
+                : "var(--error)";
+            return (
+              <Tr key={s.id}>
+                <Td>
                   <div className="font-semibold text-[var(--foreground)]">{s.name}</div>
-                  {s.address && <div className="text-xs text-[var(--text-hint)] mt-0.5">{s.address}</div>}
-                </td>
-                <td className="px-4 py-3 text-xs tabular-nums text-[var(--text-secondary)]">
-                  {Number(s.latitude).toFixed(4)}, {Number(s.longitude).toFixed(4)}
-                </td>
-                <td className="px-4 py-3">
-                  <span className="font-semibold tabular-nums" style={{ color: "var(--primary)" }}>
-                    {s.available_bikes}
+                  {s.address && (
+                    <div className="mt-0.5 text-xs text-[var(--text-hint)]">{s.address}</div>
+                  )}
+                </Td>
+                <Td>
+                  <span className="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-0.5 font-mono text-xs text-[var(--text-secondary)]">
+                    {Number(s.latitude).toFixed(4)}, {Number(s.longitude).toFixed(4)}
                   </span>
-                  <span className="text-[var(--text-secondary)]"> / {s.total_slots}</span>
-                </td>
-                <td className="px-4 py-3 text-xs">
-                  <span className="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-0.5 font-mono">
-                    {s.iot_device_id}
-                  </span>{" "}
-                  <span
-                    className={`ml-1 rounded-full px-2 py-0.5 font-medium ${
-                      s.iot_status === "online"
-                        ? "bg-green-100 text-green-700"
-                        : "bg-gray-100 text-gray-500"
-                    }`}
-                  >
-                    {s.iot_status}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right">
+                </Td>
+                <Td>
+                  <div className="w-32 space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-semibold tabular-nums" style={{ color: "var(--primary)" }}>
+                        {s.available_bikes}
+                      </span>
+                      <span className="text-[var(--text-secondary)]">/ {s.total_slots} slot</span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--background)]">
+                      <div
+                        className="h-full rounded-full transition-all"
+                        style={{ width: `${Math.round(ratio * 100)}%`, background: barColor }}
+                      />
+                    </div>
+                  </div>
+                </Td>
+                <Td>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-lg bg-[var(--background)] border border-[var(--border)] px-2 py-0.5 font-mono text-xs">
+                      {s.iot_device_id}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${
+                        s.iot_status === "online"
+                          ? "border border-green-200 bg-green-50 text-green-700"
+                          : "border border-gray-200 bg-gray-50 text-gray-500"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          s.iot_status === "online" ? "bg-green-500" : "bg-gray-400"
+                        }`}
+                      />
+                      {s.iot_status ?? "offline"}
+                    </span>
+                  </div>
+                </Td>
+                <Td className="text-right">
                   <DeleteStationButton id={s.id} name={s.name} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                </Td>
+              </Tr>
+            );
+          })}
+        </Tbody>
+      </DataTable>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../models/rental_model.dart';
@@ -35,33 +37,6 @@ class RentalService {
       );
       final r = response as Map<String, dynamic>;
       _activeRental = _rentalFromRpcJson(r, stationName: stationName, bikeQrCode: bikeQrCode);
-
-      try {
-        await StationLockService().queueUnlockForStation(stationId);
-      } catch (e) {
-        final rentalId = _activeRental!.id;
-        _activeRental = null;
-        Object? cancelErr;
-        try {
-          await SupabaseConfig.client.rpc(
-            'cancel_rental',
-            params: {'p_rental_id': rentalId},
-          );
-        } catch (ce) {
-          cancelErr = ce;
-        }
-        if (cancelErr != null) {
-          throw Exception(
-            'İstasyon kilidi kuyruğa alınamadı. Kiralama veritabanında kaldı; '
-            'destek ile iptal isteyin veya uygulamadan bitirmeyi deneyin. '
-            'Kuyruk hatası: $e | İptal: $cancelErr',
-          );
-        }
-        throw Exception(
-          'İstasyon kilidi kuyruğa alınamadı; kiralama iptal edildi. '
-          'Supabase: station_queue_unlock, station_unlock_pending, RLS/yetki. $e',
-        );
-      }
 
       try {
         await RideTrackingService().start(rentalId: _activeRental!.id);
@@ -273,5 +248,55 @@ class RentalService {
   /// Memory'deki aktif kiralamayi temizle
   void clearActiveRental() {
     _activeRental = null;
+  }
+
+  // ─────────────────────────────────────────────
+  // NFC ile otomatik kiralama bitisi dinleyici
+  // ─────────────────────────────────────────────
+
+  Timer? _completionPollTimer;
+  void Function(RentalModel completedRental)? onRentalCompleted;
+
+  /// Aktif kiralamanin sunucu tarafindan bitirilmesini dinle (NFC iade).
+  /// Her [interval] suren periyodik poll ile kontrol eder.
+  void startListeningForCompletion({Duration interval = const Duration(seconds: 5)}) {
+    stopListeningForCompletion();
+    _completionPollTimer = Timer.periodic(interval, (_) => _checkCompletion());
+  }
+
+  void stopListeningForCompletion() {
+    _completionPollTimer?.cancel();
+    _completionPollTimer = null;
+  }
+
+  Future<void> _checkCompletion() async {
+    if (_activeRental == null) {
+      stopListeningForCompletion();
+      return;
+    }
+
+    try {
+      final rentalId = _activeRental!.id;
+      final response = await SupabaseConfig.client
+          .from('rentals')
+          .select()
+          .eq('id', rentalId)
+          .single();
+
+      final status = response['status'] as String?;
+      if (status == 'completed') {
+        final completed = _rentalFromRpcJson(response);
+        _activeRental = null;
+        stopListeningForCompletion();
+
+        try {
+          await RideTrackingService().finalizeAndClear();
+        } catch (_) {}
+
+        onRentalCompleted?.call(completed);
+      }
+    } catch (e) {
+      debugPrint('[RentalService] completionPoll: $e');
+    }
   }
 }

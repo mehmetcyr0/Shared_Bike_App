@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import '../models/station_model.dart';
 import '../models/bike_model.dart';
 import '../config/supabase_config.dart';
@@ -22,37 +24,72 @@ class StationService {
       return _cachedStations;
     }
 
+    Object? rpcErr;
     try {
-      final response = await SupabaseConfig.client.rpc('get_stations_with_bikes');
-
-      if (response == null) {
-        return [];
-      }
-
-      final List<dynamic> data = response as List<dynamic>;
-      _cachedStations = data.map((json) {
-        final map = json as Map<String, dynamic>;
-        return StationModel(
-          id: map['id'] as String,
-          name: map['name'] as String,
-          address: map['address'] as String? ?? '',
-          latitude: (map['latitude'] as num).toDouble(),
-          longitude: (map['longitude'] as num).toDouble(),
-          totalSlots: (map['total_slots'] as num?)?.toInt() ?? 10,
-          iotDeviceId: map['iot_device_id'] as String? ?? '',
-          iotStatus: map['iot_status'] as String? ?? 'offline',
-          lastHeartbeat: map['last_heartbeat'] != null
-              ? DateTime.parse(map['last_heartbeat'] as String)
-              : null,
-          availableBikes: (map['available_bikes'] as num?)?.toInt() ?? 0,
-        );
-      }).toList();
-
+      _cachedStations = await _fetchStationsFromRpc();
       _lastFetch = DateTime.now();
       return _cachedStations;
     } catch (e) {
-      throw Exception('İstasyonlar yüklenirken hata oluştu: ${e.toString()}');
+      rpcErr = e;
     }
+
+    try {
+      _cachedStations = await _fetchStationsFromTable();
+      _lastFetch = DateTime.now();
+      return _cachedStations;
+    } catch (tableErr) {
+      throw Exception(
+        'İstasyonlar yüklenirken hata oluştu: $rpcErr | yedek: $tableErr',
+      );
+    }
+  }
+
+  Future<List<StationModel>> _fetchStationsFromRpc() async {
+    final response = await SupabaseConfig.client.rpc('get_stations_with_bikes');
+    if (response == null) return [];
+
+    final List<dynamic> data;
+    if (response is List) {
+      data = response;
+    } else if (response is String) {
+      final decoded = jsonDecode(response);
+      data = decoded is List ? decoded : <dynamic>[];
+    } else {
+      data = <dynamic>[];
+    }
+
+    return data
+        .map((json) => _stationFromMap(Map<String, dynamic>.from(json as Map)))
+        .toList();
+  }
+
+  Future<List<StationModel>> _fetchStationsFromTable() async {
+    final response = await SupabaseConfig.client
+        .from('stations')
+        .select()
+        .order('name', ascending: true);
+
+    final rows = response as List<dynamic>;
+    return rows
+        .map((e) => _stationFromMap(Map<String, dynamic>.from(e as Map)))
+        .toList();
+  }
+
+  StationModel _stationFromMap(Map<String, dynamic> map) {
+    return StationModel(
+      id: map['id'] as String,
+      name: map['name'] as String,
+      address: map['address'] as String? ?? '',
+      latitude: (map['latitude'] as num).toDouble(),
+      longitude: (map['longitude'] as num).toDouble(),
+      totalSlots: (map['total_slots'] as num?)?.toInt() ?? 10,
+      iotDeviceId: map['iot_device_id'] as String? ?? '',
+      iotStatus: map['iot_status'] as String? ?? 'offline',
+      lastHeartbeat: map['last_heartbeat'] != null
+          ? DateTime.tryParse(map['last_heartbeat'].toString())
+          : null,
+      availableBikes: (map['available_bikes'] as num?)?.toInt() ?? 0,
+    );
   }
 
   /// Tek istasyon getir.
@@ -169,17 +206,17 @@ class StationService {
         return fetchFromTable();
       }
 
-      final List<dynamic> data = response as List<dynamic>;
-      if (data.isEmpty) {
-        return fetchFromTable();
+      final List<dynamic> data;
+      if (response is List) {
+        data = response;
+      } else if (response is String) {
+        final decoded = jsonDecode(response);
+        data = decoded is List ? decoded : <dynamic>[];
+      } else {
+        data = <dynamic>[];
       }
 
-      final fromRpc = mapRowsWithContext(data);
-      if (fromRpc.isNotEmpty) {
-        return fromRpc;
-      }
-
-      return fetchFromTable();
+      return mapRowsWithContext(data);
     } catch (e) {
       try {
         return await fetchFromTable();

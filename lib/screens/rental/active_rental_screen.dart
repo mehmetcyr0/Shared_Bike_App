@@ -8,10 +8,8 @@ import '../../widgets/active_ride_map_view.dart';
 import '../../services/rental_service.dart';
 import '../../services/ride_tracking_service.dart';
 import '../../services/location_permission_service.dart';
-import '../../services/station_service.dart';
 import '../../services/auth_service.dart';
 import '../../models/rental_model.dart';
-import '../../models/station_model.dart';
 import '../../services/app_config_service.dart';
 import '../../utils/geo_utils.dart';
 import 'active_rental_full_map_screen.dart';
@@ -29,9 +27,7 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
   Duration _elapsed = Duration.zero;
   double _currentCost = 0;
   double _pricePerMinute = 1.50;
-  bool _isEnding = false;
   bool _loadingRental = true;
-  List<StationModel> _stations = [];
   List<LatLng> _routePoints = [];
   double _distanceM = 0;
   LatLng? _userLocation;
@@ -45,7 +41,6 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     super.initState();
     _ensureActiveRentalThenStartTimer();
     _loadPriceAsync();
-    _loadStations();
     _bindRideTracking();
   }
 
@@ -136,6 +131,7 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     if (rental != null) {
       if (mounted) setState(() => _loadingRental = false);
       _initElapsedAndStartTimer();
+      _startCompletionListener();
       await _startRideTracking(rental.id);
       return;
     }
@@ -149,8 +145,21 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     setState(() => _loadingRental = false);
     if (rental != null) {
       _initElapsedAndStartTimer();
+      _startCompletionListener();
       await _startRideTracking(rental.id);
     }
+  }
+
+  void _startCompletionListener() {
+    RentalService().onRentalCompleted = (completed) {
+      if (!mounted) return;
+      _timer?.cancel();
+      RideTrackingService().onUpdate = null;
+      _showCompletionDialog(completed.totalPrice ?? _currentCost).then((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
+    };
+    RentalService().startListeningForCompletion();
   }
 
   /// Ilk sure ve ucreti hesapla, timer'i hemen baslat (gercek zamanli guncelleme)
@@ -192,174 +201,16 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
     });
   }
 
-  Future<void> _loadStations() async {
-    final stations = await StationService().getAllStations();
-    setState(() => _stations = stations);
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
     RideTrackingService().onUpdate = null;
+    RentalService().onRentalCompleted = null;
+    RentalService().stopListeningForCompletion();
     _rideMapLive.dispose();
     super.dispose();
   }
 
-  Future<void> _endRental() async {
-    // Istasyon sec
-    final selectedStation = await _showStationPicker();
-    if (selectedStation == null || !mounted) return;
-
-    // Onayla
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Kiralama Bitir'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Bitiş istasyonu: ${selectedStation.name}'),
-            const SizedBox(height: 8),
-            Text('Süre: ${_formatDuration(_elapsed)}'),
-            Text('Mesafe: ${GeoUtils.formatDistanceKm(_distanceM)}'),
-            Text('Ücret: ${_currentCost.toStringAsFixed(2)} TL'),
-            const SizedBox(height: 12),
-            const Text(
-              'Bu tutar bakiyenizden düşülecektir.',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
-            child: const Text('Bitir'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true || !mounted) return;
-
-    setState(() => _isEnding = true);
-
-    try {
-      final rental = await RentalService().endRental(
-        stationEndId: selectedStation.id,
-        stationEndName: selectedStation.name,
-      );
-
-      // Artik bakiyeden dusme ve islem kaydi RentalService.endRental() 
-      // icindeki execute_deduction RPC'si ile veritabani tarafindan yapiliyor.
-
-      if (!mounted) return;
-
-      // Basarili sonuc
-      await _showCompletionDialog(rental.totalPrice ?? _currentCost);
-
-      if (!mounted) return;
-      Navigator.of(context).pop();
-    } catch (e) {
-      setState(() => _isEnding = false);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
-          backgroundColor: AppTheme.errorRed,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  Future<StationModel?> _showStationPicker() async {
-    return showModalBottomSheet<StationModel>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => Container(
-        height: MediaQuery.of(ctx).size.height * 0.6,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Bitiş İstasyonu Seç',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: _stations.length,
-                itemBuilder: (context, index) {
-                  final station = _stations[index];
-                  return ListTile(
-                    onTap: () => Navigator.pop(ctx, station),
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryGreen.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.location_on,
-                        color: AppTheme.primaryGreen,
-                        size: 20,
-                      ),
-                    ),
-                    title: Text(
-                      station.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      '${station.emptySlots} boş slot',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    trailing: station.emptySlots > 0
-                        ? const Icon(
-                            Icons.check_circle,
-                            color: AppTheme.successGreen,
-                            size: 20,
-                          )
-                        : const Icon(
-                            Icons.cancel,
-                            color: AppTheme.errorRed,
-                            size: 20,
-                          ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Future<void> _showCompletionDialog(double price) async {
     return showDialog(
@@ -497,43 +348,30 @@ class _ActiveRentalScreenState extends State<ActiveRentalScreen> {
                   const SizedBox(height: 10),
                   _buildRentalInfoCard(rental),
                   const SizedBox(height: 12),
-                  SizedBox(
-                    height: 44,
-                    child: ElevatedButton(
-                      onPressed: _isEnding ? null : _endRental,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.errorRed,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: AppTheme.primaryGreen.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppTheme.primaryGreen.withValues(alpha: 0.2),
                       ),
-                      child: _isEnding
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  Colors.white,
-                                ),
-                              ),
-                            )
-                          : const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.stop_circle_outlined, size: 18),
-                                SizedBox(width: 6),
-                                Text(
-                                  'Kiralama Bitir',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
+                    ),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.info_outline, size: 18, color: AppTheme.primaryGreen),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Bisikleti herhangi bir istasyona bırakarak kiralamanızı sonlandırın.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppTheme.textSecondary,
+                              height: 1.4,
                             ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

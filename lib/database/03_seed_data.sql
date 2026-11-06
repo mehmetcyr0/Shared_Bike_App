@@ -72,4 +72,22 @@ ON CONFLICT (qr_code) DO UPDATE SET
   slot_number = EXCLUDED.slot_number,
   is_active = EXCLUDED.is_active;
 
+-- IoT slot kayitlari (Deneyap NFC / station_slot_poll / station_nfc_return)
+INSERT INTO public.station_slots (station_id, slot_number, iot_device_id, current_bike_id)
+SELECT
+  s.id,
+  n.slot_number,
+  'SLOT-MUS-002-' || lpad(n.slot_number::text, 2, '0'),
+  (
+    SELECT b.id FROM public.bikes b
+    WHERE b.station_id = s.id AND b.slot_number = n.slot_number AND b.is_active = true
+    LIMIT 1
+  )
+FROM public.stations s
+CROSS JOIN generate_series(1, 8) AS n(slot_number)
+WHERE s.id = '11111111-1111-1111-1111-111111111102'::uuid
+ON CONFLICT (station_id, slot_number) DO UPDATE SET
+  iot_device_id = EXCLUDED.iot_device_id,
+  updated_at = now();
+
 SELECT public.sync_stations_available_bikes();

@@ -48,7 +48,12 @@ class _SplashScreenState extends State<SplashScreen>
     await Future.wait<void>([delay, hydrate]);
     if (!mounted) return;
 
-    final isLoggedIn = AuthService().isLoggedIn;
+    var isLoggedIn = AuthService().isLoggedIn && AuthService().hasValidSupabaseSession;
+    if (AuthService().isLoggedIn && !isLoggedIn) {
+      await AuthService().logout();
+      isLoggedIn = false;
+    }
+
     final destination = isLoggedIn ? const HomeScreen() : const LoginScreen();
 
     Navigator.of(context).pushReplacement(

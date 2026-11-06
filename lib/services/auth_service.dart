@@ -30,7 +30,8 @@ class AuthService {
         return p;
       });
 
-  /// Uygulama acilirken SharedPreferences'dan oturumu geri yukle
+  /// Uygulama acilirken SharedPreferences'dan oturumu geri yukle;
+  /// Supabase Auth oturumu ile eslestir (uyusmazsa yerel oturumu temizle).
   Future<void> restoreSession() async {
     if (_sessionRestored) return;
     _sessionRestored = true;
@@ -40,13 +41,64 @@ class AuthService {
       if (json == null || json.isEmpty) return;
       final map = jsonDecode(json) as Map<String, dynamic>;
       _currentUser = _userFromStoredMap(map);
-      if (_currentUser != null) {
-        _authController.add(_currentUser);
-      }
+      if (_currentUser == null) return;
+
+      await _syncWithSupabaseAuth();
     } catch (e) {
       debugPrint('restoreSession hata: $e');
       final prefs = await _prefsAsync;
       await prefs.remove(_storageKeySession);
+      _currentUser = null;
+    }
+  }
+
+  /// RPC cagrilari icin gecerli kullanici id (JWT oncelikli).
+  String? get authenticatedUserId {
+    final authId = SupabaseConfig.client.auth.currentUser?.id;
+    if (authId != null) return authId;
+    return _currentUser?.id;
+  }
+
+  /// Supabase JWT ile yerel profil uyumlu mu?
+  bool get hasValidSupabaseSession =>
+      SupabaseConfig.client.auth.currentUser != null &&
+      _currentUser != null &&
+      SupabaseConfig.client.auth.currentUser!.id == _currentUser!.id;
+
+  Future<void> _syncWithSupabaseAuth() async {
+    final authUser = SupabaseConfig.client.auth.currentUser;
+    if (authUser == null) {
+      debugPrint('Supabase oturumu yok — yerel oturum temizleniyor');
+      await _clearSession();
+      _currentUser = null;
+      return;
+    }
+
+    if (_currentUser!.id != authUser.id) {
+      debugPrint('Profil/JWT id uyusmazligi — profil RPC ile yenileniyor');
+      try {
+        final response = await SupabaseConfig.client.rpc(
+          'get_user_profile_for_auth',
+        );
+        if (response == null) {
+          await _clearSession();
+          _currentUser = null;
+          await SupabaseConfig.client.auth.signOut();
+          return;
+        }
+        _currentUser = UserModel.fromJson(
+          normalizeUserJson(response as Map<String, dynamic>),
+        );
+        await _saveSession(_currentUser!);
+      } catch (e) {
+        debugPrint('_syncWithSupabaseAuth hata: $e');
+        await _clearSession();
+        _currentUser = null;
+      }
+    }
+
+    if (_currentUser != null) {
+      _authController.add(_currentUser);
     }
   }
 

@@ -45,6 +45,26 @@ Bağlantı ters çalışıyorsa `config.h` içindeki bobin sırası yorumundaki 
 
 115200 baud. Komutlar: `SCAN`, `MOTORTEST`, `SPIN` (test). Detaylar `station_lock.ino` içindeki yorumlarda.
 
+## 7. NFC iade (`station_nfc_return`) — `slot_not_found` hatasi
+
+Deneyap sketch (`Kod-*.cpp`) su degerleri Supabase'e gonderir:
+
+| Sketch | Veritabani |
+|--------|------------|
+| `STATION_ID` | `stations.id` |
+| `SLOT_NUMBER` | `station_slots.slot_number` |
+| `DEVICE_SECRET` | `station_slots.iot_device_id` |
+
+**Her fiziksel slot icin** `station_slots` tablosunda bir satir olmali. Ornek (Ali Hocanin Odasi, slot 1):
+
+```sql
+-- lib/database/15_station_slots_setup.sql dosyasini SQL Editor'da calistirin
+```
+
+Firmware ornegi: `STATION_ID=11111111-...-1102`, `SLOT_NUMBER=1`, `DEVICE_SECRET=SLOT-MUS-002-01`
+
+Bisiklet karti admin panelde **NFC UID** alanina yazilmali (ornek: `3A:D8:0B:16`).
+
 ## Özet
 
 | Ne | Nerede |

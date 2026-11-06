@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-api";
+import { assertSlotAvailable, syncStationSlotForBike } from "@/lib/bike-slot";
 import { getServiceRoleClient } from "@/lib/supabase/admin";
 
 export async function GET() {
@@ -38,10 +39,20 @@ export async function POST(request: Request) {
   }
 
   const admin = getServiceRoleClient();
+
+  if (stationId != null && slotNumber != null) {
+    const slotCheck = await assertSlotAvailable(admin, stationId, slotNumber);
+    if (!slotCheck.ok) {
+      return NextResponse.json({ error: slotCheck.error }, { status: 400 });
+    }
+  }
+
+  const nfcUid = body.nfc_uid != null && body.nfc_uid !== "" ? String(body.nfc_uid).trim() : null;
   const { data, error } = await admin
     .from("bikes")
     .insert({
       qr_code: String(body.qr_code),
+      nfc_uid: nfcUid,
       station_id: stationId,
       slot_number: slotNumber,
       is_active: body.is_active !== false,
@@ -52,6 +63,10 @@ export async function POST(request: Request) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 400 });
+  }
+
+  if (stationId && slotNumber != null) {
+    await syncStationSlotForBike(admin, stationId, slotNumber, data.id);
   }
 
   if (stationId) {

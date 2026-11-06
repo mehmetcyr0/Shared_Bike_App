@@ -1,6 +1,7 @@
 class BikeModel {
   final String id;
   final String qrCode;
+  final String? nfcUid;
   final String? stationId;
   final int? slotNumber;
   final bool isActive;
@@ -10,6 +11,7 @@ class BikeModel {
   BikeModel({
     required this.id,
     required this.qrCode,
+    this.nfcUid,
     this.stationId,
     this.slotNumber,
     this.isActive = true,
@@ -35,6 +37,7 @@ class BikeModel {
   BikeModel copyWith({
     String? id,
     String? qrCode,
+    String? nfcUid,
     String? stationId,
     int? slotNumber,
     bool? isActive,
@@ -44,6 +47,7 @@ class BikeModel {
     return BikeModel(
       id: id ?? this.id,
       qrCode: qrCode ?? this.qrCode,
+      nfcUid: nfcUid ?? this.nfcUid,
       stationId: stationId ?? this.stationId,
       slotNumber: slotNumber ?? this.slotNumber,
       isActive: isActive ?? this.isActive,
@@ -92,6 +96,7 @@ class BikeModel {
     return BikeModel(
       id: idStr,
       qrCode: qrValue.toString(),
+      nfcUid: _parseOptionalString(json['nfc_uid'] ?? json['nfcUid']),
       stationId: _parseOptionalString(
         json['station_id'] ??
             json['stationId'] ??
@@ -113,6 +118,7 @@ class BikeModel {
     return {
       'id': id,
       'qr_code': qrCode,
+      'nfc_uid': nfcUid,
       'station_id': stationId,
       'slot_number': slotNumber,
       'is_active': isActive,

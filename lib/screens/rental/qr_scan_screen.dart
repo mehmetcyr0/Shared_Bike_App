@@ -175,7 +175,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
             const SizedBox(height: 20),
             _buildInfoRow('Bisiklet Kodu', qrCode),
             _buildInfoRow('İstasyon', station?.name ?? 'Bilinmiyor'),
-            _buildInfoRow('Ücret', '${settings.pricePerMinute.toStringAsFixed(2)} TL / dakika'),
+            _buildInfoRow('Ücret',
+                '${settings.pricePerMinute.toStringAsFixed(2)} TL / dakika'),
             const SizedBox(height: 24),
             Row(
               children: [
@@ -205,8 +206,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
     _startRental(bikeId, qrCode, stationId, station?.name);
   }
 
-  Future<void> _startRental(
-      String bikeId, String qrCode, String stationId, String? stationName) async {
+  Future<void> _startRental(String bikeId, String qrCode, String stationId,
+      String? stationName) async {
     final user = AuthService().currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -246,7 +247,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
       setState(() => _isRenting = false);
       if (!mounted) return;
       final msg = e.toString();
-      if (msg.contains('Zaten aktif') || msg.contains('aktif bir kiralamaniz')) {
+      if (msg.contains('Zaten aktif') ||
+          msg.contains('aktif bir kiralamaniz')) {
         _showActiveRentalDialog();
         return;
       }
@@ -285,7 +287,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
               onPressed: () async {
                 Navigator.pop(ctx);
                 try {
-                  final count = await RentalService().cancelUserActiveRentals(user.id);
+                  final count =
+                      await RentalService().cancelUserActiveRentals(user.id);
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -300,7 +303,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(e.toString().replaceFirst('Exception: ', '')),
+                      content:
+                          Text(e.toString().replaceFirst('Exception: ', '')),
                       backgroundColor: AppTheme.errorRed,
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -390,9 +394,11 @@ class _QrScanScreenState extends State<QrScanScreen> {
                               ),
                               const SizedBox(height: 12),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 24),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 24),
                                 child: Text(
-                                  error.errorDetails?.message ?? 'Kamera açılamadı',
+                                  error.errorDetails?.message ??
+                                      'Kamera açılamadı',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.8),
@@ -448,7 +454,8 @@ class _QrScanScreenState extends State<QrScanScreen> {
                         height: 220,
                         decoration: BoxDecoration(
                           border: Border.all(
-                            color: AppTheme.primaryGreenLight.withValues(alpha: 0.8),
+                            color: AppTheme.primaryGreenLight
+                                .withValues(alpha: 0.8),
                             width: 2,
                           ),
                           borderRadius: BorderRadius.circular(16),
@@ -562,7 +569,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Demo Modu',
+                          'Kiralama Nasıl Çalışır?',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -571,7 +578,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Herhangi bir QR kodu girerek demo kiralama başlatabilirsiniz.',
+                          'Bulundugunuz istasyondaki bisikletin QR kodunu tarayarak veya manuel girerek kiralayabilirsiniz.',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppTheme.infoBlueDark.withValues(alpha: 0.7),

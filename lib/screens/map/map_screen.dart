@@ -18,6 +18,7 @@ class _MapScreenState extends State<MapScreen> {
   final MapController _mapController = MapController();
   List<StationModel> _stations = [];
   bool _isLoading = true;
+  String? _loadError;
   StationModel? _selectedStation;
   LatLng? _userLocation;
   bool _locationLoading = false;
@@ -106,16 +107,27 @@ class _MapScreenState extends State<MapScreen> {
 
   /// Istasyonlari API'den ceker. forceRefresh: true ile cache atlanir (yenile butonu icin).
   Future<void> _loadStations({bool forceRefresh = false}) async {
-    if (forceRefresh && mounted) setState(() => _isLoading = true);
+    if (forceRefresh && mounted) {
+      setState(() {
+        _isLoading = true;
+        _loadError = null;
+      });
+    }
     try {
       final stations = await StationService().getAllStations(forceRefresh: forceRefresh);
       if (!mounted) return;
       setState(() {
         _stations = stations;
         _isLoading = false;
+        _loadError = null;
       });
     } catch (e) {
-      if (mounted) setState(() => _isLoading = false);
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = e.toString().replaceFirst('Exception: ', '');
+      });
+      _showLocationSnackBar('İstasyonlar yüklenemedi. Tekrar deneyin.');
     }
   }
 
@@ -234,8 +246,40 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
 
-          // Loading indicator
+          // Loading / hata
           if (_isLoading) const Center(child: CircularProgressIndicator()),
+          if (!_isLoading && _loadError != null)
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: _selectedStation != null ? 120 : 24,
+              child: Material(
+                elevation: 2,
+                borderRadius: BorderRadius.circular(12),
+                color: AppTheme.errorRed.withValues(alpha: 0.95),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Colors.white, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _loadError ?? 'İstasyonlar yüklenemedi',
+                          maxLines: 3,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 12),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => _loadStations(forceRefresh: true),
+                        child: const Text('Yenile', style: TextStyle(color: Colors.white)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
 
           // Secili istasyon kart
           if (_selectedStation != null)

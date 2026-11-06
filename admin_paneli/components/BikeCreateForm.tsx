@@ -20,8 +20,10 @@ export function BikeCreateForm({ stations }: { stations: StationOpt[] }) {
     const fd = new FormData(form);
     const stationId = atStation ? String(fd.get("station_id") ?? "") : "";
     const slot = atStation ? String(fd.get("slot_number") ?? "") : "";
+    const nfcRaw = String(fd.get("nfc_uid") ?? "").trim();
     const body = {
       qr_code: fd.get("qr_code"),
+      nfc_uid: nfcRaw || null,
       station_id: stationId || null,
       slot_number: slot ? parseInt(slot, 10) : null,
       is_active: fd.get("is_active") === "on",
@@ -72,6 +74,14 @@ export function BikeCreateForm({ stations }: { stations: StationOpt[] }) {
             name="qr_code"
             required
             className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20"
+          />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-medium text-[var(--foreground)]">
+          NFC UID
+          <input
+            name="nfc_uid"
+            placeholder="3A:D8:0B:16"
+            className="rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)]/20 font-mono"
           />
         </label>
         <label className="flex items-center gap-2 text-xs font-medium text-[var(--foreground)] sm:col-span-2">

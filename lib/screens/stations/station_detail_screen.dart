@@ -66,11 +66,11 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
   }
 
   Future<void> _startRental(BikeModel bike) async {
-    final user = AuthService().currentUser;
-    if (user == null) {
+    final userId = AuthService().authenticatedUserId;
+    if (userId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Oturum açık değil'),
+          content: Text('Oturum açık değil — lütfen çıkış yapıp tekrar giriş yapın'),
           backgroundColor: AppTheme.errorRed,
           behavior: SnackBarBehavior.floating,
         ),
@@ -79,7 +79,7 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
     }
 
     // Zaten aktif kiralama var mi kontrol et
-    final activeRental = await RentalService().getActiveRental(user.id);
+    final activeRental = await RentalService().getActiveRental(userId);
     if (activeRental != null && mounted) {
       _showActiveRentalDialog();
       return;
@@ -114,7 +114,7 @@ class _StationDetailScreenState extends State<StationDetailScreen> {
 
     try {
       await RentalService().startRental(
-        userId: user.id,
+        userId: userId,
         bikeId: bike.id,
         stationId: widget.station.id,
         stationName: widget.station.name,
